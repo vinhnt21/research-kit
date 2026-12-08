@@ -101,7 +101,7 @@ DESCRIPTION = re.compile(r'^description:\s*"(.*)"\s*$', re.M)
 
 NETWORK_HASH = "facf8fe8f747e4cb71bc18e0487af6fc1a89ddc9e98ce6f30a1dff523abd8c65"
 VISUALIZE = {
-    "skills/rk-academic-visualize/SKILL.md": "0b752bd74f0f44e3bed9ba49b2f79bfe52c7939ed4677c6bb3dd91c35ca6a8e7",
+    "skills/rk-academic-visualize/SKILL.md": "9a566e00dd842b04f2845e2fc419edcd5bdbccb5fe59f0a45df3948eaa6732fc",
     "skills/rk-academic-visualize/assets/two-pass-flow.tex": "5cefa1ce2ee72c353f00d24c24d3c690180913d2d0d2b732be561378a4e37853",
     "skills/rk-academic-visualize/evals/evals.json": "739bcefa33081a745a7c4d71cebb3b65f1c7ae5ef49ab8fb1b7ca0a7ac106bd7",
     "skills/rk-academic-visualize/references/illustration-guide.md": "eaa29bdf2eba69445e8b3e8166c6c480ecaca3a184762f9c68840b6e81b064b4",
