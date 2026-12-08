@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web-preview",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--prefix", "web", "vite", "preview", "web", "--port", "4173", "--strictPort"],
+      "port": 4173
+    },
+    {
+      "name": "web-pages",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--prefix", "web", "wrangler", "pages", "dev", "web/dist", "--port", "8788"],
+      "port": 8788
+    }
+  ]
+}

@@ -4,10 +4,12 @@ Landing page giới thiệu và quảng bá bộ open-source skills **Research K
 
 ## Tính năng Nổi bật & Kiến trúc
 
-1. **Chuẩn SEO & Metadata Quốc Tế**:
-   - Thẻ Meta: `title`, `description`, `keywords`, `canonical`, `robots`.
-   - OpenGraph & Twitter Cards đầy đủ hình ảnh đại diện.
-   - Cấu trúc dữ liệu có cấu trúc **Schema.org (JSON-LD)** dạng `SoftwareApplication`.
+1. **Chuẩn SEO, Metadata & Bề mặt cho AI (AX)**:
+   - `npm run build` pre-render cả ba route (`/`, `/docs`, `/roadmap`) thành HTML tĩnh (`index.html`, `docs.html`, `roadmap.html`) qua `src/entry-server.jsx` và `scripts/prerender.mjs`, nên crawler và agent không chạy JavaScript vẫn đọc được nội dung.
+   - Title, description, canonical, OpenGraph và X card riêng cho từng route, lấy từ một nguồn duy nhất `src/data/routeMeta.js`. Ảnh chia sẻ 1200×630: `public/brand/social-card.png`.
+   - JSON-LD `@graph` gồm `Person`, `WebSite`, `SoftwareApplication`.
+   - Build sinh `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt` và bản Markdown của từng trang (`/index.md`, `/docs.md`, `/roadmap.md`, kèm `/index.vi.md`, `/docs.vi.md`) từ `README*.md`, `documents/guide*.md` và `content.js`. `public/_headers` đặt `text/markdown` và `X-Robots-Tag: noindex` cho các file này.
+   - Trang docs có nhóm thao tác: sao chép trang dạng Markdown, xem Markdown, hỏi ChatGPT/Claude/Perplexity bằng URL Markdown công khai, sao chép liên kết.
    - Cấu trúc thẻ ngữ nghĩa chuẩn HTML5: Một `<h1>` duy nhất, `<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<footer>`.
 2. **Đa Ngôn Ngữ Song Ngữ (Mặc định Tiếng Anh, Chuyển Đổi Tức Thì)**:
    - Mặc định tải giao diện Tiếng Anh (English) để tiếp cận cộng đồng học thuật & AI toàn cầu.
@@ -43,6 +45,13 @@ npm run build
 # Xem trước bản đóng gói cục bộ
 npm run preview
 ```
+
+### Kiểm tra UX/AX trước khi deploy
+
+- Thêm route mới: khai báo trong `src/data/routeMeta.js` và `pageSources` của `scripts/prerender.mjs`; sitemap, `llms.txt` và bản Markdown sẽ tự cập nhật.
+- Xem bản build với header thật của Cloudflare: `npx wrangler pages dev dist --port 8788`.
+- Chụp ba viewport 1440×900, 768×1024 và 375×812 cho mọi trang có thay đổi giao diện; không được tràn ngang, chữ bị cắt hoặc chồng lấn; chữ nhỏ đạt tương phản WCAG AA (≥ 4,5:1).
+- Phần tử ở màn hình đầu tiên (hero) không dùng `fade-in`, để nội dung hiện ngay khi HTML tải xong.
 
 ### 2. Triển khai lên Cloudflare Pages qua CLI (Deploy via Wrangler)
 

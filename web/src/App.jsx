@@ -14,14 +14,12 @@ import CTASection from './components/CTASection';
 import Footer from './components/Footer';
 import RoadmapPage from './components/RoadmapPage';
 import DocsPage from './components/DocsPage';
+import { routeMeta, pageFromPath } from './data/routeMeta';
 
-export default function App() {
-  const path = window.location.pathname.replace(/\/+$/, '');
-  const currentPage = path === '/roadmap'
-    ? 'roadmap'
-    : path === '/docs'
-    ? 'docs'
-    : 'home';
+export default function App({ initialPath }) {
+  const currentPage = pageFromPath(
+    initialPath ?? (typeof window !== 'undefined' ? window.location.pathname : '/')
+  );
 
   // Mặc định là Tiếng Việt ('vi'), lưu vào localStorage để ghi nhớ lựa chọn của người dùng
   const [lang, setLang] = useState(() => {
@@ -44,11 +42,7 @@ export default function App() {
   // Đồng bộ thuộc tính lang và lưu vào localStorage
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = currentPage === 'roadmap'
-      ? `${content[lang]?.nav.roadmap || 'Roadmap'} | Research Kit`
-      : currentPage === 'docs'
-      ? `${content[lang]?.nav.docs || 'Documentation'} | Research Kit`
-      : 'Research Kit — Lean Research Skills for AI Agents';
+    document.title = routeMeta[currentPage].title;
     try {
       localStorage.setItem('rk_lang', lang);
     } catch {}

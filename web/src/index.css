@@ -31,8 +31,8 @@
   /* Slate 900 */
   --text-secondary: #475569;
   /* Slate 600 */
-  --text-muted: #64748B;
-  /* Slate 500 */
+  --text-muted: #526277;
+  /* Slate 500 darkened to keep small text at WCAG AA (>=4.5:1) on tinted surfaces */
   --text-link: #2563EB;
 
   /* Primary Academic Blue */
@@ -45,8 +45,9 @@
   /* Soft blue pill background */
 
   /* Empirical Emerald */
-  --accent-emerald: #059669;
-  --accent-emerald-bright: #047857;
+  --accent-emerald: #047857;
+  /* Emerald 700: >=4.5:1 for small text on white and emerald tint */
+  --accent-emerald-bright: #065F46;
   --accent-emerald-tint: #ECFDF5;
 
   /* Terminal & Code Block (Sleek dark contrast for code clarity) */
@@ -252,8 +253,8 @@ a {
    ========================================================================== */
 .fade-in {
   opacity: 0;
-  transform: translateY(26px);
-  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(14px);
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
 
@@ -265,8 +266,8 @@ a {
 
 .fade-in-scale {
   opacity: 0;
-  transform: scale(0.96) translateY(20px);
-  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: scale(0.98) translateY(12px);
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
 
@@ -278,27 +279,27 @@ a {
 
 /* Stagger utilities for smooth cascading reveals */
 .stagger-1 {
-  transition-delay: 0.08s;
+  transition-delay: 0.04s;
 }
 
 .stagger-2 {
-  transition-delay: 0.16s;
+  transition-delay: 0.08s;
 }
 
 .stagger-3 {
-  transition-delay: 0.24s;
+  transition-delay: 0.12s;
 }
 
 .stagger-4 {
-  transition-delay: 0.32s;
+  transition-delay: 0.16s;
 }
 
 .stagger-5 {
-  transition-delay: 0.40s;
+  transition-delay: 0.2s;
 }
 
 .stagger-6 {
-  transition-delay: 0.48s;
+  transition-delay: 0.24s;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -772,6 +773,7 @@ a {
 }
 
 .terminal-alt code {
+  margin-left: 0.4em;
   color: #E2E8F0;
   word-break: normal;
   overflow-wrap: anywhere;
@@ -822,7 +824,7 @@ a {
 }
 
 .hero-star-link {
-  color: #D97706;
+  color: #B45309;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -5840,5 +5842,127 @@ a {
 
   .roadmap-log-thumbnail {
     flex-basis: auto;
+  }
+}
+
+/* ==========================================================================
+   PAGE ACTIONS (copy Markdown, view Markdown, ask an assistant, copy link)
+   ========================================================================== */
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.page-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font: 500 0.82rem/1.2 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.page-action:hover {
+  border-color: var(--border-accent);
+  color: var(--accent-blue);
+}
+
+.page-action:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+.page-action--primary {
+  border-color: var(--accent-blue);
+  background: var(--accent-blue);
+  color: #FFFFFF;
+}
+
+.page-action--primary:hover {
+  background: var(--accent-blue-bright);
+  color: #FFFFFF;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .page-action {
+    min-height: 44px;
+  }
+}
+
+.page-action-menu {
+  position: relative;
+}
+
+.page-action-menu > summary {
+  list-style: none;
+}
+
+.page-action-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.page-action-caret {
+  transition: transform 0.15s ease;
+}
+
+.page-action-menu[open] .page-action-caret {
+  transform: rotate(180deg);
+}
+
+.page-action-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 190px;
+  padding: 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+}
+
+.page-action-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.page-action-item:hover,
+.page-action-item:focus-visible {
+  background: var(--accent-blue-tint);
+  color: var(--accent-blue-bright);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-action,
+  .page-action-caret {
+    transition: none;
   }
 }

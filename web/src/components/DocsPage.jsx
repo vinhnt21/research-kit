@@ -12,6 +12,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { docsContent } from '../data/docsContent';
+import PageActions from './PageActions';
 
 /* ─── Utility: copy to clipboard ─────────────────────────────────────── */
 function useCopy() {
@@ -145,6 +146,7 @@ export default function DocsPage({ t, lang }) {
             <span className="docs-eyebrow">{d.hero.eyebrow}</span>
             <h1 className="docs-hero-title">{d.hero.title}</h1>
             <p className="docs-hero-sub">{d.hero.subtitle}</p>
+            <PageActions lang={lang} path="/docs" markdownPath={lang === 'vi' ? '/docs.vi.md' : '/docs.md'} />
           </div>
 
           <div className="docs-hero-meta">

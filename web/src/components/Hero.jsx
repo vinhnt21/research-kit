@@ -31,7 +31,7 @@ export default function Hero({ t, lang = 'vi' }) {
     <>
     <section className="hero-section" id="hero">
       <div className="container">
-        <div className="hero-badge-wrapper fade-in">
+        <div className="hero-badge-wrapper">
           <span className="eyebrow">
             <Terminal size={14} />
             <span className="hero-badge-full">{t.hero.badge}</span>
@@ -39,11 +39,11 @@ export default function Hero({ t, lang = 'vi' }) {
           </span>
         </div>
 
-        <h1 className="hero-title fade-in stagger-1">{t.hero.title}</h1>
+        <h1 className="hero-title">{t.hero.title}</h1>
         
-        <p className="hero-subtitle fade-in stagger-2">{t.hero.subtitle}</p>
+        <p className="hero-subtitle">{t.hero.subtitle}</p>
 
-        <div className="terminal-box fade-in stagger-3" role="region" aria-label={t.hero.installLabel}>
+        <div className="terminal-box" role="region" aria-label={t.hero.installLabel}>
           <div className="terminal-header">
             <div className="terminal-dots">
               <span className="dot red"></span>
@@ -87,7 +87,7 @@ export default function Hero({ t, lang = 'vi' }) {
         </div>
 
         {/* Quick Zip & Agent Installer Notice */}
-        <div className="hero-zip-notice fade-in stagger-3">
+        <div className="hero-zip-notice">
           <span>{t.hero.zipNotice}</span>
           <a href="#install" className="hero-zip-link">
             <Download size={15} />
@@ -97,7 +97,7 @@ export default function Hero({ t, lang = 'vi' }) {
         </div>
 
         {/* Kêu gọi Star ủng hộ dự án */}
-        <div className="hero-star-banner fade-in stagger-3">
+        <div className="hero-star-banner">
           <Star size={16} className="star-icon-gold" fill="#F59E0B" color="#F59E0B" />
           <span className="hero-star-text">{t.hero.starCallout}</span>
           <a 
@@ -112,7 +112,7 @@ export default function Hero({ t, lang = 'vi' }) {
         </div>
 
         {/* Supported AI Agents Strip - Biểu tượng logo trực quan */}
-        <div className="agents-strip fade-in stagger-4">
+        <div className="agents-strip">
           <span className="agents-label">{t.hero.supportedAgents}</span>
           <div className="agents-badges">
             {agentLogos.map((agent) => (
@@ -134,7 +134,7 @@ export default function Hero({ t, lang = 'vi' }) {
         {/* Stats Grid */}
         <div className="stats-grid">
           {t.hero.stats.map((stat, idx) => (
-            <div className={`stat-card fade-in stagger-${(idx % 4) + 1}`} key={idx}>
+            <div className="stat-card" key={idx}>
               <div className="stat-value">{stat.value}</div>
               <div className="stat-label">{stat.label}</div>
               <div className="stat-sub">{stat.sub}</div>

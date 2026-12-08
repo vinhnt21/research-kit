@@ -35,3 +35,27 @@
 
 /brand/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Machine-readable twins: readable by agents, kept out of search results so
+# they never compete with the HTML pages they mirror.
+/index.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+/index.vi.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+/docs.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+/docs.vi.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+/roadmap.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  X-Robots-Tag: noindex
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+  X-Robots-Tag: noindex

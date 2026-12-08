@@ -8,7 +8,6 @@ import {
   Terminal, 
   HelpCircle,
   ChevronRight,
-  ChevronDown
 } from 'lucide-react';
 
 const iconMap = {
@@ -30,6 +29,8 @@ export default function PageToc({ t, lang }) {
 
   const [activeSection, setActiveSection] = useState('hero');
   const [showButton, setShowButton] = useState(false);
+  // On phones the pill waits until the reader scrolls, so it never covers the hero links.
+  const [isDesktop] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1024);
 
   const toc = t.toc || {
     button: lang === 'vi' ? 'Mục lục' : 'Contents',
@@ -119,7 +120,7 @@ export default function PageToc({ t, lang }) {
     <>
       {/* Floating Toggle Button (Hiển thị khi thu nhỏ hoặc trên điện thoại) */}
       <aside 
-        className={`page-toc-floater ${showButton || !isOpen ? 'visible' : ''} ${isOpen ? 'desktop-open' : ''}`}
+        className={`page-toc-floater ${showButton || (!isOpen && isDesktop) ? 'visible' : ''} ${isOpen ? 'desktop-open' : ''}`}
         aria-label="Table of Contents Quick Jump"
       >
         <button

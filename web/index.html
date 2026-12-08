@@ -15,28 +15,29 @@
     </script>
     
     <!-- Primary SEO Meta Tags -->
-    <title>Research Kit — Lean, Rigorous Scientific Research Skills for AI Agents</title>
-    <meta name="title" content="Research Kit — Lean, Rigorous Scientific Research Skills for AI Agents" />
-    <meta name="description" content="Lean, reproducible, and neighbor-aware scientific research skills for AI coding agents (Cursor, Claude Code, Codex, Antigravity). Enforce empirical gates with <0.50% context footprint." />
+    <title>Research Kit — Lean, Rigorous Research Skills for AI Agents</title>
+    <meta name="description" content="Ten open-source research skills for Cursor, Claude Code, Codex and Antigravity: source-checked surveys, locked methods, reproducible analysis and evidence-aligned writing, at under 0.50% context." />
     <meta name="keywords" content="AI agent skills, scientific research AI, Cursor skills, Claude Code skills, research paper workflow, reproducible science, prompt engineering, context efficiency, open source academic tools" />
     <meta name="author" content="Research Kit Contributors (vinhnt21)" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://research-kit.vinhnguyenthanh.com/" />
+    <!-- markdown-alternate -->
 
-    <!-- Open Graph / Facebook -->
+    <!-- Open Graph / X (per-route values are rewritten by scripts/prerender.mjs) -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://research-kit.vinhnguyenthanh.com/" />
     <meta property="og:site_name" content="Research Kit" />
-    <meta property="og:title" content="Research Kit — Lean, Rigorous Scientific Research Skills for AI Agents" />
-    <meta property="og:description" content="Enforce empirical rigor and stop hallucinated citations with <0.50% context footprint. Designed for Cursor, Claude Code, and Codex." />
-    <meta property="og:image" content="https://research-kit.vinhnguyenthanh.com/figures/workflow-en.png" />
-
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://research-kit.vinhnguyenthanh.com/" />
-    <meta property="twitter:title" content="Research Kit — Lean, Rigorous Scientific Research Skills for AI Agents" />
-    <meta property="twitter:description" content="Enforce empirical rigor and stop hallucinated citations with <0.50% context footprint. Designed for Cursor, Claude Code, and Codex." />
-    <meta property="twitter:image" content="https://research-kit.vinhnguyenthanh.com/figures/workflow-en.png" />
+    <meta property="og:title" content="Research Kit — Lean, Rigorous Research Skills for AI Agents" />
+    <meta property="og:description" content="Ten open-source research skills for Cursor, Claude Code, Codex and Antigravity: source-checked surveys, locked methods, reproducible analysis and evidence-aligned writing, at under 0.50% context." />
+    <meta property="og:image" content="https://research-kit.vinhnguyenthanh.com/brand/social-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Research Kit logo with the tagline: ten stage-based research skills for AI agents, from literature survey to reporting." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Research Kit — Lean, Rigorous Research Skills for AI Agents" />
+    <meta name="twitter:description" content="Ten open-source research skills for Cursor, Claude Code, Codex and Antigravity: source-checked surveys, locked methods, reproducible analysis and evidence-aligned writing, at under 0.50% context." />
+    <meta name="twitter:image" content="https://research-kit.vinhnguyenthanh.com/brand/social-card.png" />
+    <meta name="twitter:image:alt" content="Research Kit logo with the tagline: ten stage-based research skills for AI agents, from literature survey to reporting." />
 
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -52,26 +53,37 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "Research Kit",
-      "image": "https://research-kit.vinhnguyenthanh.com/brand/logo.jpg",
-      "logo": "https://research-kit.vinhnguyenthanh.com/brand/logo-icon.svg",
-      "operatingSystem": "Cross-platform (macOS, Linux, Windows)",
-      "applicationCategory": "DeveloperApplication",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      },
-      "description": "A lean, rigorous, and reproducible open-source scientific research skill suite for AI coding agents such as Cursor, Claude Code, OpenAI Codex, and Google Antigravity.",
-      "softwareVersion": "1.0.0",
-      "license": "https://opensource.org/licenses/Apache-2.0",
-      "author": {
-        "@type": "Person",
-        "name": "vinhnt21",
-        "url": "https://github.com/vinhnt21"
-      },
-      "url": "https://research-kit.vinhnguyenthanh.com/"
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://github.com/vinhnt21#person",
+          "name": "vinhnt21",
+          "url": "https://github.com/vinhnt21"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://research-kit.vinhnguyenthanh.com/#website",
+          "url": "https://research-kit.vinhnguyenthanh.com/",
+          "name": "Research Kit",
+          "inLanguage": ["vi", "en"],
+          "publisher": { "@id": "https://github.com/vinhnt21#person" }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://research-kit.vinhnguyenthanh.com/#software",
+          "name": "Research Kit",
+          "url": "https://research-kit.vinhnguyenthanh.com/",
+          "image": "https://research-kit.vinhnguyenthanh.com/brand/social-card.png",
+          "operatingSystem": "Cross-platform (macOS, Linux, Windows)",
+          "applicationCategory": "DeveloperApplication",
+          "softwareVersion": "2.0.0",
+          "license": "https://www.apache.org/licenses/LICENSE-2.0",
+          "codeRepository": "https://github.com/vinhnt21/research-kit",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "description": "Ten open-source research skills for AI coding agents (Cursor, Claude Code, OpenAI Codex, Google Antigravity) covering the paper lifecycle from literature survey to reporting.",
+          "author": { "@id": "https://github.com/vinhnt21#person" }
+        }
+      ]
     }
     </script>
   </head>
