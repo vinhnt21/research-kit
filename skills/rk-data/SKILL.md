@@ -2,29 +2,27 @@
 name: rk-data
 description: "Inspect, transform, analyze, plot, and verify data or simulation outputs for one paper. Point quantum-model validity to rk-quantum and learned-model leakage to rk-ai. Not for choosing the question (rk-idea), locking a protocol (rk-method), or drafting the manuscript (rk-write)."
 license: Apache-2.0
+metadata:
+  author: vinhnt
+  version: "2.0.0"
+  stage: "03-data/04-analysis"
 ---
 
 # Inspect, analyze, and verify
 
-Produce a number, table, or figure that can be reopened. This skill does not choose the research question, lock a protocol, or draft the manuscript. It does not delegate.
+Produce a number, table, or figure that can be reopened. This skill does not choose the research question, lock a protocol, or draft the manuscript.
 
 ## Active paper
 
-Resolve the paper from the request, the working directory, or that project's own instructions, such as an `AGENTS.md` beside the work. Read that paper's scientific notes before changing its files or stating its results. If several papers fit and the task would write, run, or make a paper-specific claim, ask which paper applies.
+Resolve the active paper from the request, working directory, or local `AGENTS.md`. Read its notes before editing files or stating results; ask if multiple papers fit.
 
-Leave sibling papers untouched. A sibling draft, bibliography, figure, codebase, or unpublished result is not a citation, a baseline, or reusable text. A shared read-only literature collection may be consulted after each source is checked for this paper. Put new files where this paper already stores that kind of artifact. Do not impose a directory layout, venue name, or tool.
+Leave sibling papers untouched (never reuse their unpublished text, numbers, code, or citations). A shared read-only literature shelf may be consulted after verifying each source for this paper. Store new files where this paper already keeps that artifact; for a new project without a layout, default to numbered workflow folders (`00-admin/`, `01-literature/`, `02-design/`, `03-data/`, `04-analysis/`, `05-manuscript/`, `06-outputs/`, `99-archive/`) with a root `AGENTS.md`.
 
-Preserve raw inputs. Match test and uncertainty to the design unit. Figures need axes, units, denominators, uncertainty, and a second encoding besides color. Before a claim, reopen the output. Do not infer causality from association.
+Preserve raw inputs (`03-data/raw/` is read-only). Match test and uncertainty to the design unit. Figures need axes, units, denominators, uncertainty, high contrast, and a second encoding besides color. Before a claim, reopen the output. Do not infer causality from association.
 
 ## Working language
 
-These instructions stay in English. The reply does not.
-
-Write the chat reply, questions, and internal notes in the language the user is writing in. If this paper already keeps those notes in one language, continue in that language. If the request has no clear language, or the user's language and those notes disagree, ask which language to use before writing the note.
-
-Write that language as an original note to a colleague. Do not translate these instructions sentence by sentence. Keep this skill's field names, and terms this paper already uses, as they already appear. In Vietnamese, use a short sentence a lab mate would say, and leave a research term in English when the Vietnamese word would be unclear or mean something else. For example, write "Số này lấy từ file vừa mở lại. Chưa kết luận nguyên nhân." Do not write "Bản ghi này bảo đảm tính liêm chính của đầu ra đã được mở lại."
-
-A manuscript, a figure label, and a slide use the language of that artifact. If the task would write the artifact and that language is not already clear, ask before drafting it.
+Keep these instructions in English. Write chat replies, questions, and internal notes in the user's language (continuing the paper's existing note language, or asking if they conflict). Write naturally as a note to a colleague, keeping skill field names and established English research terms intact. Draft manuscripts, figure labels, and slides in the artifact's language (ask first if unclear).
 
 ## Route
 
@@ -40,20 +38,22 @@ A quantum-model question — whether a state, operator, circuit, or open-system 
 
 ## Procedure
 
-Stay inside the active paper's data permissions. Use its existing environment and run entry points. Do not upload raw data.
+Stay inside the active paper's data permissions. Use its existing environment and run entry points. Do not upload raw data. Prefer sandboxed or worktree-isolated execution when running new transforms or sweeps so raw inputs and tracked results stay protected.
 
 Read the locked design if one exists. Say whether this pass is exploratory or locked. A choice made after seeing the outcome is a deviation, and that part of the pass is exploratory. This skill does not freeze a new protocol.
 
-Preserve raw inputs. Write every transform to a new artifact. Record the code revision or a hash of the analysis files, the library versions that produced the number, the seeds, the configuration, the input identifiers, and the output path.
+Preserve raw inputs. Write every transform to a new artifact (for example `03-data/clean/` and `04-analysis/`). Record the code revision or a hash of the analysis files, the library versions that produced the number, the seeds, the configuration, the input identifiers, and the output path.
 
 Start with a case small enough to expose a wrong dimension, a broken join, or an impossible value. Expand to the requested run only inside the approved budget.
+
+For every generated figure, render it to an image and inspect it with the runtime's image-viewing capability before reporting: check for overlapping labels, clipped axes, low-contrast text, grayscale readability, and exact alignment with the reopened numbers.
 
 Before stating a result, ask:
 
 - Did this run follow the declared inputs, seeds, and exclusions?
 - Do the estimator, the design unit, and the uncertainty match the design?
 
-Reopen the output file and read the estimate and the uncertainty from it. Then fill the analysis record. The claimed number points at those inputs, that code, and that reopened output.
+Reopen the output file and read the estimate and the uncertainty from it (an isolated read-only subagent may independently re-verify headline numbers when supported). Then fill the analysis record. The claimed number points at those inputs, that code, and that reopened output.
 
 ## Deliver
 

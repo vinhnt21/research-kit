@@ -2,6 +2,10 @@
 name: rk-method
 description: "Choose a design, comparator, precision target, and feasibility or freeze rule before a full run. Not for executing analysis, surveying literature, or drafting the paper."
 license: Apache-2.0
+metadata:
+  author: vinhnt
+  version: "2.0.0"
+  stage: "02-design"
 ---
 
 # Choose the method
@@ -10,19 +14,13 @@ Settle the design, the comparator, the precision target, and either a pilot stop
 
 ## Active paper
 
-Resolve the paper from the request, the working directory, or that project's own instructions, such as an `AGENTS.md` beside the work. Read that paper's scientific notes before changing its files or stating its results. If several papers fit and the task would write, run, or make a paper-specific claim, ask which paper applies.
+Resolve the active paper from the request, working directory, or local `AGENTS.md`. Read its notes before editing files or stating results; ask if multiple papers fit.
 
-Leave sibling papers untouched. A sibling draft, bibliography, figure, codebase, or unpublished result is not a citation, a baseline, or reusable text. A shared read-only literature collection may be consulted after each source is checked for this paper. Put new files where this paper already stores that kind of artifact. Do not impose a directory layout, venue name, or tool.
+Leave sibling papers untouched (never reuse their unpublished text, numbers, code, or citations). A shared read-only literature shelf may be consulted after verifying each source for this paper. Store new files where this paper already keeps that artifact; for a new project without a layout, default to numbered workflow folders (`00-admin/`, `01-literature/`, `02-design/`, `03-data/`, `04-analysis/`, `05-manuscript/`, `06-outputs/`, `99-archive/`) with a root `AGENTS.md`.
 
 ## Working language
 
-These instructions stay in English. The reply does not.
-
-Write the chat reply, questions, and internal notes in the language the user is writing in. If this paper already keeps those notes in one language, continue in that language. If the request has no clear language, or the user's language and those notes disagree, ask which language to use before writing the note.
-
-Write that language as an original note to a colleague. Do not translate these instructions sentence by sentence. Keep this skill's field names, and terms this paper already uses, as they already appear. In Vietnamese, use a short sentence a lab mate would say, and leave a research term in English when the Vietnamese word would be unclear or mean something else. For example, write "Số này lấy từ file vừa mở lại. Chưa kết luận nguyên nhân." Do not write "Bản ghi này bảo đảm tính liêm chính của đầu ra đã được mở lại."
-
-A manuscript, a figure label, and a slide use the language of that artifact. If the task would write the artifact and that language is not already clear, ask before drafting it.
+Keep these instructions in English. Write chat replies, questions, and internal notes in the user's language (continuing the paper's existing note language, or asking if they conflict). Write naturally as a note to a colleague, keeping skill field names and established English research terms intact. Draft manuscripts, figure labels, and slides in the artifact's language (ask first if unclear).
 
 ## Route
 
@@ -30,7 +28,7 @@ A manuscript, a figure label, and a slide use the language of that artifact. If 
 2. [Power and precision](references/power-and-precision.md) — effect size, smallest effect of interest, and when a simulation is required.
 3. [Feasibility and freeze](references/feasibility-and-freeze.md) — pilot stop/go, and freezing only before the target outcome is seen.
 
-Fill [the method plan](assets/method-plan.md). It names the estimand, the baseline, what is fixed, and what stays exploratory.
+Fill [the method plan](assets/method-plan.md) and store it where this paper keeps design docs (or `02-design/` in a new workspace). It names the estimand, the baseline, what is fixed, and what stays exploratory.
 
 ## After the results exist
 

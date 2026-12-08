@@ -2,29 +2,27 @@
 name: rk-idea
 description: "Critique an idea into a question, rivals, a discriminating check, and pursue/reframe/defer/reject. Not for literature search, a locked protocol, data analysis, or manuscript drafting. Those belong to rk-survey, rk-method, rk-data, and rk-write."
 license: Apache-2.0
+metadata:
+  author: vinhnt
+  version: "2.0.0"
+  stage: "02-design"
 ---
 
 # Critique an idea
 
 Turn a proposal into a question, rivals, one discriminating check, and a labeled judgment: pursue, reframe, defer, or reject. The judgment is a recommendation. It is not a validated result.
 
-Literature search belongs to rk-survey. Locking a protocol belongs to rk-method. Data analysis belongs to rk-data. Manuscript drafting belongs to rk-write.
+Literature search belongs to `rk-survey`. Locking a protocol belongs to `rk-method`. Data analysis belongs to `rk-data`. Manuscript drafting belongs to `rk-write`.
 
 ## Active paper
 
-Resolve the paper from the request, the working directory, or that project's own instructions, such as an `AGENTS.md` beside the work. Read that paper's scientific notes before changing its files or stating its results. If several papers fit and the task would write, run, or make a paper-specific claim, ask which paper applies.
+Resolve the active paper from the request, working directory, or local `AGENTS.md`. Read its notes before editing files or stating results; ask if multiple papers fit.
 
-Leave sibling papers untouched. A sibling draft, bibliography, figure, codebase, or unpublished result is not a citation, a baseline, or reusable text. A shared read-only literature collection may be consulted after each source is checked for this paper. Put new files where this paper already stores that kind of artifact. Do not impose a directory layout, venue name, or tool.
+Leave sibling papers untouched (never reuse their unpublished text, numbers, code, or citations). A shared read-only literature shelf may be consulted after verifying each source for this paper. Store new files where this paper already keeps that artifact; for a new project without a layout, default to numbered workflow folders (`00-admin/`, `01-literature/`, `02-design/`, `03-data/`, `04-analysis/`, `05-manuscript/`, `06-outputs/`, `99-archive/`) with a root `AGENTS.md`.
 
 ## Working language
 
-These instructions stay in English. The reply does not.
-
-Write the chat reply, questions, and internal notes in the language the user is writing in. If this paper already keeps those notes in one language, continue in that language. If the request has no clear language, or the user's language and those notes disagree, ask which language to use before writing the note.
-
-Write that language as an original note to a colleague. Do not translate these instructions sentence by sentence. Keep this skill's field names, and terms this paper already uses, as they already appear. In Vietnamese, use a short sentence a lab mate would say, and leave a research term in English when the Vietnamese word would be unclear or mean something else. For example, write "Số này lấy từ file vừa mở lại. Chưa kết luận nguyên nhân." Do not write "Bản ghi này bảo đảm tính liêm chính của đầu ra đã được mở lại."
-
-A manuscript, a figure label, and a slide use the language of that artifact. If the task would write the artifact and that language is not already clear, ask before drafting it.
+Keep these instructions in English. Write chat replies, questions, and internal notes in the user's language (continuing the paper's existing note language, or asking if they conflict). Write naturally as a note to a colleague, keeping skill field names and established English research terms intact. Draft manuscripts, figure labels, and slides in the artifact's language (ask first if unclear).
 
 ## Procedure
 
@@ -58,7 +56,7 @@ Apply [framing](references/framing.md) after the rivals and any recognition chec
 
 ### 6. Fill the record
 
-Fill [hypothesis record](assets/hypothesis-record.md) and [rival matrix](assets/rival-matrix.md). If this paper already keeps idea notes, write the same fields there. Otherwise return the filled fields in the reply. Leave unknown fields empty. Novelty stays unverified until rk-survey has a bounded search for this paper. Do not run that search here. Saving the note does not require a commit.
+Fill [hypothesis record](assets/hypothesis-record.md) and [rival matrix](assets/rival-matrix.md). Store them where this paper keeps idea notes (or `02-design/` in a new workspace); otherwise return the filled fields in the reply. Leave unknown fields empty. Novelty stays unverified until `rk-survey` has a bounded search for this paper. Do not run that search here. Saving the note does not require a commit.
 
 ### 7. Return
 

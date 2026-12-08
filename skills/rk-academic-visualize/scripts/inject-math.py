@@ -34,33 +34,67 @@ ET.register_namespace("m", "http://schemas.openxmlformats.org/officeDocument/200
 ET.register_namespace("mc", "http://schemas.openxmlformats.org/markup-compatibility/2006")
 ET.register_namespace("a14", "http://schemas.microsoft.com/office/drawing/2010/main")
 
-MATH_PATTERN = re.compile(r"(\$\$.+?\$\$|\$[^\$\n]+?\$|\{\{MATH:[^}]+?\}\})", re.DOTALL)
+MATH_PATTERN = re.compile(r"(\$\$.+?\$\$|\$[^\$\n]+?\$|\{\{MATH:)", re.DOTALL)
+
+
+def _find_math_placeholder_end(text: str, start: int) -> int | None:
+    """Return end index (exclusive) of a `{{MATH:...}}` token, respecting nested braces."""
+    i = start + 7  # len("{{MATH:")
+    depth = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "{":
+            depth += 1
+            i += 1
+        elif ch == "}":
+            if depth == 0 and i + 1 < n and text[i + 1] == "}":
+                return i + 2
+            if depth > 0:
+                depth -= 1
+            i += 1
+        else:
+            i += 1
+    return None
 
 
 def split_text_math(text: str) -> list[tuple[str, str]]:
     """Split text into a sequence of ('text'|'inline'|'display', content) tokens."""
     tokens: list[tuple[str, str]] = []
-    last_end = 0
-    for match in MATH_PATTERN.finditer(text):
+    pos = 0
+    n = len(text)
+    while pos < n:
+        match = MATH_PATTERN.search(text, pos)
+        if match is None:
+            tokens.append(("text", text[pos:]))
+            break
         start, end = match.span()
-        if start > last_end:
-            tokens.append(("text", text[last_end:start]))
         token = match.group(0)
-        if token.startswith("$$") and token.endswith("$$"):
-            tokens.append(("display", token[2:-2].strip()))
-        elif token.startswith("$") and token.endswith("$"):
-            tokens.append(("inline", token[1:-1].strip()))
-        elif token.startswith("{{MATH:"):
-            inner = token[7:-2].strip()
+        if token == "{{MATH:":
+            placeholder_end = _find_math_placeholder_end(text, start)
+            if placeholder_end is None:
+                tokens.append(("text", text[pos:end]))
+                pos = end
+                continue
+            if start > pos:
+                tokens.append(("text", text[pos:start]))
+            inner = text[start + 7 : placeholder_end - 2].strip()
             if inner.startswith("display:"):
                 tokens.append(("display", inner[8:].strip()))
             elif inner.startswith("inline:"):
                 tokens.append(("inline", inner[7:].strip()))
             else:
                 tokens.append(("inline", inner))
-        last_end = end
-    if last_end < len(text):
-        tokens.append(("text", text[last_end:]))
+            pos = placeholder_end
+            continue
+
+        if start > pos:
+            tokens.append(("text", text[pos:start]))
+        if token.startswith("$$") and token.endswith("$$"):
+            tokens.append(("display", token[2:-2].strip()))
+        elif token.startswith("$") and token.endswith("$"):
+            tokens.append(("inline", token[1:-1].strip()))
+        pos = end
     return tokens
 
 

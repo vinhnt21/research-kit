@@ -2,7 +2,7 @@
 
 One substantive claim takes one opened source. A substantive claim states a fact, a number, a procedure detail, a result, or an interpretation. A heading, a notation definition, or a transition is not a row.
 
-Record claims with the blank rows in `assets/claim-evidence.md`. Put that table where this paper already keeps drafting notes. Add a row for each further claim.
+Record claims with the blank rows in `assets/claim-evidence-record.md`. Put that table where this paper already keeps drafting notes. Add a row for each further claim.
 
 ## Fields
 

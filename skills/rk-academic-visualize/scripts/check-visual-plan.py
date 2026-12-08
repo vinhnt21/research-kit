@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 
-VISUAL_TYPES = {"diagram", "chart", "table", "icon", "image", "illustration", "equation", "none"}
+VISUAL_TYPES = {"diagram", "chart", "table", "icon", "image", "illustration", "equation", "code", "mockup", "none"}
 BODY_KINDS = {"content", "recap"}
 REQUIRED_ASSET_FIELDS = (
     "source_url", "creator", "license", "license_url", "version_or_accessed",
@@ -209,8 +209,8 @@ def check_visuals(plan: object, require_visual: bool, ledger: object | None, bas
                 refs.setdefault(asset_id, set()).add(number)
         ideas = slide.get("ideas")
         words = " ".join([str(slide.get("title", "")), *[x for x in ideas if isinstance(x, str)]]) if isinstance(ideas, list) else str(slide.get("title", ""))
-        if kind in BODY_KINDS and len(words.split()) > 50:
-            warnings.append(f"{label}: plan title and ideas exceed 50 words; review projected text density.")
+        if kind in BODY_KINDS and len(words.split()) > 40:
+            warnings.append(f"{label}: plan title and ideas exceed 40 words; review projected text density or split into a flipbook sequence.")
     if refs and ledger is None:
         errors.append("Visual ledger is required when visual.asset_ids are used.")
     if ledger is not None:

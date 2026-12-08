@@ -23,6 +23,7 @@
 
 ## 🎉 Nhật Ký Cải Tiến
 
+- **[2026.12.08]** 🚀 **[Suite v2.0 & Slide Flipbook kiểu Harvard CS v3.0.0]**: Chuẩn hóa cả 10 skill theo chuẩn mở `agentskills.io` với chỉ dẫn khai thác năng lực agent harness 2026 (subagent chỉ đọc tách context, ưu tiên MCP kiểm nguồn, cô lập dữ liệu thô qua sandbox/worktree, kiểm ảnh trực quan) cùng cấu trúc thư mục nghiên cứu đánh số tùy chọn (`00-admin/` → `99-archive/`). Thiết kế lại `rk-academic-visualize`: bỏ template `.pptx` nhị phân cứng nhắc, chuyển sang ngữ pháp thiết kế khai báo theo phong cách **Harvard CS / CS50 flipbook motion** (chuỗi slide neo tọa độ kèm `scripts/inject-morph.py` cho PowerPoint Morph hoặc HTML `data-auto-animate`), không đánh số trang, và bổ sung kiểm tra tự động **chồng chéo hình/chữ + độ tương phản WCAG AA** trong `check-deck.py`. Xem [hướng dẫn style](skills/rk-academic-visualize/references/style-guide.md).
 - **[2026.10.20]** 🎯 **[Visual học thuật v2.4.0]**: Nâng cấp khả năng trực quan hóa slide — mỗi slide nội dung đều có quyết định visual gắn liền với luận điểm khoa học (ưu tiên biểu đồ số liệu hoặc sơ đồ quy trình thay vì lạm dụng icon trang trí; chấp nhận slide thuần chữ khi cần diễn giải cô đọng). Bổ sung sổ theo dõi bản quyền/credit asset minh bạch (`visual-ledger.json`), quy trình làm sạch SVG sang PNG an toàn, và linter kiểm tra mật độ chữ. Xem [hướng dẫn visual asset](skills/rk-academic-visualize/references/visual-assets.md).
 - **[2026.10.04]** 🎯 **[Diagram LaTeX v2.3.0]**: Cải thiện bố cục diagram nhiều luồng với khoảng cách theo chiều cao thực của khối, dây nối và nhãn rõ ràng, khung bao đủ nội dung. Render, xem ảnh và sửa lỗi trước khi bàn giao. Có [ví dụ hai pass chạy được](skills/rk-academic-visualize/assets/two-pass-flow.tex).
 - **[2026.10.04]** 🎯 **[Slide & Công Thức Toán Native]**: Cải thiện render slide với công thức LaTeX biên dịch sang OMML native chỉnh sửa được, không dùng ký tự đặc biệt thay thế. Hỗ trợ toán inline, đồng bộ cỡ chữ và kiểm tra tràn khung bằng OOXML. Xem [skill và bộ công cụ](skills/rk-academic-visualize/SKILL.md).
@@ -305,12 +306,12 @@ Mỗi skill đều đi kèm tài liệu quy trình chi tiết (`references/`) v�
 | `rk-idea` | `references/framing.md`, `references/hypothesis-quality.md`, `references/rivals-and-falsification.md`, `references/biases-and-fallacies.md`<br>`assets/hypothesis-record.md`, `assets/rival-matrix.md` |
 | `rk-method` | `references/design-choice.md`, `references/power-and-precision.md`, `references/feasibility-and-freeze.md`<br>`assets/method-plan.md` |
 | `rk-data` | `references/inspect.md`, `references/test-choice.md`, `references/figures.md`, `references/anomalies-and-rerun.md`<br>`assets/analysis-record.md` |
-| `rk-write` | `references/claim-evidence.md`, `references/section-roles.md`, `references/paragraph-flow.md`, `references/review-and-response.md`<br>`assets/claim-evidence.md` |
+| `rk-write` | `references/claim-evidence.md`, `references/section-roles.md`, `references/paragraph-flow.md`, `references/review-and-response.md`<br>`assets/claim-evidence-record.md` |
 | `rk-report` | `references/report-gate.md`<br>`assets/report-record.md` |
 | `rk-quantum` | `references/model-checks.md`, `references/execution-boundary.md`<br>`assets/quantum-run-record.md` |
 | `rk-ai` | `references/leakage-and-splits.md`, `references/evaluation.md`<br>`assets/ml-eval-record.md` |
 
-*(Ghi chú: `rk-quantum-network` là một skill đặc tả khép kín, không có thư mục `references/` riêng. `skills/rk-academic-visualize` đóng gói cẩm nang trực quan hóa khoa học cùng bộ sinh slide mẫu và test suite kiểm định chuẩn học thuật).*
+*(Ghi chú: `rk-quantum-network` là một skill đặc tả khép kín, không có thư mục `references/` riêng. `skills/rk-academic-visualize` đóng gói ngữ pháp minh họa khoa học và slide flipbook kiểu Harvard CS cùng bộ công cụ chèn toán OMML, PowerPoint Morph, kiểm tra chống chồng chéo/tương phản và test suite kiểm định chuẩn học thuật).*
 
 ---
 

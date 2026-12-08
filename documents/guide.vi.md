@@ -452,7 +452,7 @@ flowchart LR
 * **Đầu vào cần chuẩn bị**: Bản ghi phân tích dữ liệu (`analysis-record.md`), kế hoạch phương pháp (`method-plan.md`), và danh mục trích dẫn đã thẩm định (`search-record.md`).
 * **Sản phẩm đầu ra**:
   - Các phần bản thảo (`manuscript/*.tex` hoặc `*.md`)
-  - Bảng đối soát tuyên bố - bằng chứng: `assets/claim-evidence.md`
+  - Bảng đối soát tuyên bố - bằng chứng: `assets/claim-evidence-record.md`
   - Văn bản phản hồi phản biện khoa học (Rebuttal response).
 * **Mốc kiểm chứng (Pass condition)**:
   - Mọi khẳng định và con số trong bài phải đối chiếu được với log chạy lại từ dữ liệu gốc hoặc tài liệu trích dẫn đã kiểm.
@@ -577,7 +577,7 @@ Tuần 5: Viết bản thảo bài báo
 └── @rk-write
     ├── Đầu vào: Bản ghi phân tích kết quả + phương pháp đã đóng băng
     ├── Thực hiện: Soạn từng phần của bài báo (kỷ luật 1 ý chính / 1 đoạn văn)
-    └── Điểm kiểm soát: Đối soát 100% số liệu trong assets/claim-evidence.md
+    └── Điểm kiểm soát: Đối soát 100% số liệu trong assets/claim-evidence-record.md
 
 Tuần 6: Minh họa & Báo cáo bảo vệ
 └── @rk-academic-visualize phối hợp cùng @rk-report

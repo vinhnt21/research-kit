@@ -455,7 +455,7 @@ flowchart LR
 * **Input Prerequisites**: Verified data records (`analysis-record.md`), frozen method (`method-plan.md`), and checked citations (`search-record.md`).
 * **Output Artifacts**:
   - Manuscript sections (`manuscript/*.tex` or `*.md`)
-  - Claim-to-evidence audit log: `assets/claim-evidence.md`
+  - Claim-to-evidence audit log: `assets/claim-evidence-record.md`
   - Formal peer-review rebuttal responses.
 * **Mandatory Quality Gate**:
   - *Hard Stop*: 100% claim-to-evidence audit. Every claim, number, and percentage in the manuscript must map directly to a verified rerun artifact or cited reference.
@@ -580,7 +580,7 @@ Week 5: Manuscript Drafting
 └── @rk-write
     ├── Inputs: Verified analysis records + frozen method plan
     ├── Action: Drafts sections (1 idea/paragraph)
-    └── Gate Passed: 100% claim-to-evidence audit in assets/claim-evidence.md
+    └── Gate Passed: 100% claim-to-evidence audit in assets/claim-evidence-record.md
 
 Week 6: Presentation & Dissemination
 └── @rk-academic-visualize + @rk-report

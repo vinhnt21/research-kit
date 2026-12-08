@@ -104,13 +104,14 @@ gs -dSAFER -dNOPAUSE -dBATCH -sDEVICE=pngalpha -r300 -sOutputFile=figure-build/t
 
 XeLaTeX is an alternative when the source needs it. If Ghostscript is unavailable, an available `pdftoppm` can rasterize the PDF at 300 dpi. For Mermaid, export the actual `.mmd` through an available Mermaid renderer (for example `mmdc`); for SVG, use an available SVG-capable browser or rasterizer. Preserve source and vector output. A screenshot of the code, an unrelated preview, or successful compilation is not visual QA.
 
-Open the raster through the runtime's image-viewing capability and inspect the whole image plus crowded details at readable resolution. Check these five criteria:
+Open the raster through the runtime's image-viewing capability and inspect the whole image plus crowded details at readable resolution. Check these six criteria:
 
-1. **Node gaps:** No touching/overlapping blocks, clipped math, or text outside its box; vertical edge gaps meet the height budget.
+1. **Node gaps & zero collisions:** No touching/overlapping blocks, clipped math, or text outside its box; vertical edge gaps meet the height budget.
 2. **Wire/text clearance:** No wire crosses a formula, body text, header, or another wire's label; branch direction and arrowheads remain clear.
 3. **Label/border clearance:** No label is cut by a container border or sits on an adjacent lane; each label belongs to an identifiable segment.
 4. **Container bounds:** Every local node and label fits fully inside its intended card; comparable cards align, and shared termination sits below both.
 5. **Outer margins:** Entry/exit lanes, long labels, and the termination block fit without clipping and leave usable breathing room.
+6. **Contrast & content fidelity:** Every text label meets WCAG AA contrast (≥ 4.5:1 body, ≥ 3.0:1 large headings/graphics) so no text sinks into its fill color, grayscale meaning holds, and every label, arrow direction, number, and formula matches the source paper/code verbatim.
 
 Mark nonapplicable card/loop checks as such for a simple diagram. Also compare every branch/stage with the source algorithm, view the figure at its intended publication size, and check meaning in grayscale. Text labels and line/shape differences should carry meaning when color disappears.
 

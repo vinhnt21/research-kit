@@ -174,6 +174,17 @@ export const content = {
         'Reverse-chronological record of mathematical toolchains, architectural milestones, and protocol refinements.',
       items: [
         {
+          date: '2026.12.08',
+          badge: 'Suite v2.0 & Flipbook Slides',
+          badgeType: 'feature',
+          id: 'suite-v2-flipbook',
+          title: 'Harvard CS flipbook slides, strict visual QA & 2026 harness standard',
+          description:
+            'Standardized all 10 skills to agentskills.io with capability-aware harness routing (isolated read-only subagents, MCP-first lookup, sandboxed raw-data protection, vision QA) and an opt-in numbered workspace convention (00-admin/ to 99-archive/). Redesigned rk-academic-visualize v3.0.0 to drop the rigid binary .pptx template for a declarative design grammar, Harvard CS flipbook motion (PowerPoint Morph via inject-morph.py or HTML data-auto-animate), unnumbered slides, and automated overlap + WCAG AA contrast checks.',
+          link: 'https://github.com/vinhnt21/research-kit/blob/main/skills/rk-academic-visualize/references/style-guide.md',
+          linkText: 'View Declarative Style Guide',
+        },
+        {
           date: '2026.10.20',
           badge: 'Academic Visuals',
           badgeType: 'feature',
@@ -838,6 +849,17 @@ export const content = {
       subtitle:
         'Ghi chép tuần tự theo thời gian về những bước nâng cấp công cụ toán học, kiểm tra slide và chuẩn hóa quy trình học thuật.',
       items: [
+        {
+          date: '2026.12.08',
+          badge: 'Suite v2.0 & Slide Flipbook',
+          badgeType: 'feature',
+          id: 'suite-v2-flipbook',
+          title: 'Slide flipbook kiểu Harvard CS, kiểm định chống lỗi & chuẩn harness 2026',
+          description:
+            'Chuẩn hóa cả 10 skill theo agentskills.io với chỉ dẫn năng lực harness 2026 (subagent chỉ đọc, ưu tiên MCP, cô lập dữ liệu thô qua sandbox/worktree, kiểm ảnh trực quan) cùng cấu trúc thư mục đánh số tùy chọn (00-admin/ đến 99-archive/). Thiết kế lại rk-academic-visualize v3.0.0: bỏ template .pptx cứng nhắc để dùng ngữ pháp khai báo, chuỗi slide flipbook kiểu Harvard CS (PowerPoint Morph qua inject-morph.py hoặc HTML data-auto-animate), không đánh số trang, và tự động kiểm chồng chéo hình/chữ + độ tương phản WCAG AA.',
+          link: 'https://github.com/vinhnt21/research-kit/blob/main/skills/rk-academic-visualize/references/style-guide.md',
+          linkText: 'Xem Hướng Dẫn Style Khai Báo',
+        },
         {
           date: '2026.10.20',
           badge: 'Visual Học Thuật',

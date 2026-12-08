@@ -181,6 +181,30 @@ class InjectMathTests(unittest.TestCase):
             self.assertTrue(data["ok"])
             self.assertEqual(1, data["formulas_injected"])
 
+    def test_placeholder_with_nested_braces(self):
+        tokens = inject_math.split_text_math(r"Ratio {{MATH:\frac{a}{b}}} done")
+        self.assertEqual(
+            [("text", "Ratio "), ("inline", r"\frac{a}{b}"), ("text", " done")],
+            tokens,
+        )
+        tokens_display = inject_math.split_text_math(r"{{MATH:display:\sum_{i=1}^{n} x_i}}")
+        self.assertEqual([("display", r"\sum_{i=1}^{n} x_i")], tokens_display)
+
+    def test_nested_braces_in_math_placeholder(self):
+        tokens = inject_math.split_text_math(
+            r"Ratio {{MATH:\frac{a}{b}}} and {{MATH:display:\sum_{i=1}^{n} \frac{1}{i^2}}} done."
+        )
+        self.assertEqual(
+            [
+                ("text", "Ratio "),
+                ("inline", r"\frac{a}{b}"),
+                ("text", " and "),
+                ("display", r"\sum_{i=1}^{n} \frac{1}{i^2}"),
+                ("text", " done."),
+            ],
+            tokens,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

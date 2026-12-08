@@ -23,6 +23,7 @@
 
 ## 🎉 News & Updates
 
+- **[2026.12.08]** 🚀 **[Suite v2.0 & Harvard CS Flipbook Slides v3.0.0]**: Standardized all 10 skills to the `agentskills.io` open standard with capability-aware 2026 harness routing (read-only subagents, MCP-first verification, sandbox/worktree raw-data isolation, and vision QA) plus an opt-in numbered workspace layout (`00-admin/` → `99-archive/`). Redesigned `rk-academic-visualize` to drop the rigid binary `.pptx` template in favor of a declarative design grammar, **Harvard CS / CS50 flipbook motion** (anchored `sequence` frames with `scripts/inject-morph.py` for PowerPoint Morph or HTML `data-auto-animate`), unnumbered slides, and automated **overlap/collision + WCAG AA contrast** checks in `check-deck.py`. See [style guide](skills/rk-academic-visualize/references/style-guide.md).
 - **[2026.10.20]** 🎯 **[Academic Visuals v2.4.0]**: Enhanced slide visualization — new content slides now record an explicit, source-backed visual decision (prioritizing empirical charts and code-generated diagrams over decorative icons, while preserving justified text-only slides). Adds a per-asset license and credit ledger (`visual-ledger.json`), a safe SVG-to-PNG workflow, and an automated visual-plan linter that flags dense or consecutive text-only slides for review. See the [visual asset guide](skills/rk-academic-visualize/references/visual-assets.md).
 - **[2026.10.04]** 🎯 **[LaTeX Diagrams v2.3.0]**: Improved complex diagram layouts with spacing based on actual block heights, clearer routing and labels, and complete container bounds. Render, inspect and repair before delivery. Includes a runnable [two-pass example](skills/rk-academic-visualize/assets/two-pass-flow.tex).
 - **[2026.10.04]** 🎯 **[Slides & Native Math]**: Improved slide rendering with editable equations compiled from LaTeX to native OMML, without special-character substitutes. Supports inline math, matched font sizes and OOXML bounds checks. See [math and slide tooling](skills/rk-academic-visualize/SKILL.md).
@@ -305,12 +306,12 @@ Each skill ships with localized procedural guidelines (`references/`) and produc
 | `rk-idea` | `references/framing.md`, `references/hypothesis-quality.md`, `references/rivals-and-falsification.md`, `references/biases-and-fallacies.md`<br>`assets/hypothesis-record.md`, `assets/rival-matrix.md` |
 | `rk-method` | `references/design-choice.md`, `references/power-and-precision.md`, `references/feasibility-and-freeze.md`<br>`assets/method-plan.md` |
 | `rk-data` | `references/inspect.md`, `references/test-choice.md`, `references/figures.md`, `references/anomalies-and-rerun.md`<br>`assets/analysis-record.md` |
-| `rk-write` | `references/claim-evidence.md`, `references/section-roles.md`, `references/paragraph-flow.md`, `references/review-and-response.md`<br>`assets/claim-evidence.md` |
+| `rk-write` | `references/claim-evidence.md`, `references/section-roles.md`, `references/paragraph-flow.md`, `references/review-and-response.md`<br>`assets/claim-evidence-record.md` |
 | `rk-report` | `references/report-gate.md`<br>`assets/report-record.md` |
 | `rk-quantum` | `references/model-checks.md`, `references/execution-boundary.md`<br>`assets/quantum-run-record.md` |
 | `rk-ai` | `references/leakage-and-splits.md`, `references/evaluation.md`<br>`assets/ml-eval-record.md` |
 
-*(Note: `rk-quantum-network` operates as a self-contained skill specification. `skills/rk-academic-visualize` packages scientific visualization guidelines with the author's verified presentation templates and deck verification test suite).*
+*(Note: `rk-quantum-network` operates as a self-contained skill specification. `skills/rk-academic-visualize` packages declarative scientific visualization and Harvard CS flipbook-motion slide guidelines with native OMML math injection, PowerPoint Morph injection, overlap/contrast QA, and its verification test suite).*
 
 ---
 

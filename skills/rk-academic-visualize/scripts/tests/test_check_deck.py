@@ -46,8 +46,13 @@ def slide_xml(paragraphs, *, outside=False):
     tree = ET.SubElement(ET.SubElement(root, P + "cSld"), P + "spTree")
     for index, paragraph in enumerate(paragraphs):
         shape = ET.SubElement(tree, P + "sp")
+        nv = ET.SubElement(shape, P + "nvSpPr")
+        ET.SubElement(nv, P + "cNvPr", {"id": str(index + 2), "name": f"Box {index + 1}"})
         xfrm = ET.SubElement(ET.SubElement(shape, P + "spPr"), A + "xfrm")
-        ET.SubElement(xfrm, A + "off", {"x": "950000" if outside and index == 0 else "100", "y": "100"})
+        ET.SubElement(xfrm, A + "off", {
+            "x": "950000" if outside and index == 0 else "100",
+            "y": str(100 + index * 20000),
+        })
         ET.SubElement(xfrm, A + "ext", {"cx": "100000", "cy": "10000"})
         text_body = ET.SubElement(shape, P + "txBody")
         para = ET.SubElement(text_body, A + "p")
@@ -199,7 +204,7 @@ class CheckDeckTests(unittest.TestCase):
             (make_pptx(plan, order=[1, 2, 4, 3, 5, 6, 7]), "title"),
             (make_pptx(plan, overrides={2: ["Outline", "Conclusion", "Introduction"]}), "out of order"),
             (make_pptx(plan, overrides={4: ["Research gap", "Scheduling matters"]}), "key idea"),
-            (make_pptx(plan, overrides={7: ["Q&A", "Thank you"]}), "Q&A"),
+            (make_pptx(plan, overrides={7: ["Q&A", "Extra line", "Too many lines"]}), "Q&A"),
         ]
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "slides.pptx"
@@ -265,6 +270,91 @@ class CheckDeckTests(unittest.TestCase):
         self.assertEqual(["Phép toán → Ax=b → span"], paragraphs)
         bounds_errors = check_deck.check_shape_bounds(root, 1000000, 600000, 1)
         self.assertEqual([], bounds_errors)
+
+    def test_shape_overlap_detection(self):
+        root = ET.Element(P + "sld")
+        tree = ET.SubElement(ET.SubElement(root, P + "cSld"), P + "spTree")
+        for idx, (x, y, text) in enumerate([(100, 100, "Title"), (110, 110, "Colliding label")], 1):
+            sp = ET.SubElement(tree, P + "sp")
+            nv = ET.SubElement(sp, P + "nvSpPr")
+            ET.SubElement(nv, P + "cNvPr", {"id": str(idx + 1), "name": f"Text {idx}"})
+            xfrm = ET.SubElement(ET.SubElement(sp, P + "spPr"), A + "xfrm")
+            ET.SubElement(xfrm, A + "off", {"x": str(x), "y": str(y)})
+            ET.SubElement(xfrm, A + "ext", {"cx": "200000", "cy": "50000"})
+            para = ET.SubElement(ET.SubElement(sp, P + "txBody"), A + "p")
+            ET.SubElement(ET.SubElement(para, A + "r"), A + "t").text = text
+        boxes, bounds_errors = check_deck._collect_shape_boxes(root, 1000000, 600000, 1)
+        self.assertEqual([], bounds_errors)
+        overlap_errors = check_deck.check_shape_overlaps(boxes, 1)
+        self.assertTrue(any("overlapping shapes" in e for e in overlap_errors))
+
+    def test_wcag_contrast_detection(self):
+        def make_slide_with_colors(slide_bg, shape_bg, fg, sz="1400"):
+            root = ET.Element(P + "sld")
+            csld = ET.SubElement(root, P + "cSld")
+            if slide_bg:
+                bgpr = ET.SubElement(ET.SubElement(csld, P + "bg"), P + "bgPr")
+                ET.SubElement(ET.SubElement(bgpr, A + "solidFill"), A + "srgbClr", {"val": slide_bg})
+            tree = ET.SubElement(csld, P + "spTree")
+            sp = ET.SubElement(tree, P + "sp")
+            nv = ET.SubElement(sp, P + "nvSpPr")
+            ET.SubElement(nv, P + "cNvPr", {"id": "2", "name": "Card"})
+            sppr = ET.SubElement(sp, P + "spPr")
+            if shape_bg:
+                ET.SubElement(ET.SubElement(sppr, A + "solidFill"), A + "srgbClr", {"val": shape_bg})
+            para = ET.SubElement(ET.SubElement(sp, P + "txBody"), A + "p")
+            run = ET.SubElement(para, A + "r")
+            rpr = ET.SubElement(run, A + "rPr", {"sz": sz})
+            ET.SubElement(ET.SubElement(rpr, A + "solidFill"), A + "srgbClr", {"val": fg})
+            ET.SubElement(run, A + "t").text = "Readable check"
+            return root
+
+        # Low contrast (sunken text on dark background & faint gray on white)
+        bad_dark = make_slide_with_colors("0F172A", "1E293B", "334155")
+        self.assertTrue(any("low text contrast" in e for e in check_deck.check_text_contrast(bad_dark, 1)))
+        bad_light = make_slide_with_colors("FFFFFF", None, "CBD5E1")
+        self.assertTrue(any("low text contrast" in e for e in check_deck.check_text_contrast(bad_light, 1)))
+        # High contrast (crisp light academic & dark CS50)
+        good_light = make_slide_with_colors("FFFFFF", None, "111827")
+        self.assertEqual([], check_deck.check_text_contrast(good_light, 1))
+        good_dark = make_slide_with_colors("0F172A", "1E293B", "FFFFFF")
+        self.assertEqual([], check_deck.check_text_contrast(good_dark, 1))
+
+    def test_stray_slide_number_rejected(self):
+        root = ET.Element(P + "sld")
+        tree = ET.SubElement(ET.SubElement(root, P + "cSld"), P + "spTree")
+        sp = ET.SubElement(tree, P + "sp")
+        para = ET.SubElement(ET.SubElement(sp, P + "txBody"), A + "p")
+        ET.SubElement(para, A + "fld", {"id": "{1}", "type": "slidenum"})
+        self.assertTrue(any("slide number" in e for e in check_deck.check_slide_numbers(root, 1)))
+
+    def test_flipbook_sequence_and_optional_toc(self):
+        plan = {
+            "deck_type": "lecture",
+            "slides": [
+                {"kind": "cover", "title": "Agent Loop", "section": None, "ideas": []},
+                {"kind": "content", "title": "Start from user task", "section": "Loop", "ideas": [],
+                 "visual_only": True, "sequence": {"id": "loop", "step": 1, "total": 2}},
+                {"kind": "content", "title": "Harness runs tool", "section": "Loop", "ideas": [],
+                 "visual_only": True, "sequence": {"id": "loop", "step": 2, "total": 2}},
+                {"kind": "conclusion", "title": "Key takeaways", "section": "Loop",
+                 "ideas": ["LLM proposes, harness executes"]},
+                {"kind": "qa", "title": "Questions?", "section": None, "ideas": []},
+            ],
+        }
+        self.assertEqual([], check_deck.validate_plan(plan))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "flipbook.pptx"
+            path.write_bytes(make_pptx(plan, overrides={5: ["Questions?", "Handout & repo link"]}))
+            slides, errors = check_deck.inspect_pptx(path)
+        self.assertEqual([], errors)
+        self.assertEqual([], check_deck.compare_deck(plan, slides))
+
+        # Out-of-order sequence steps must fail
+        bad = json.loads(json.dumps(plan))
+        bad["slides"][1]["sequence"]["step"] = 2
+        bad["slides"][2]["sequence"]["step"] = 1
+        self.assertTrue(any("strictly increasing" in e for e in check_deck.validate_plan(bad)))
 
 
 if __name__ == "__main__":

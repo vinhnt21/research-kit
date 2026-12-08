@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Validate PPTX structure against a JSON slide plan.
+"""Validate PPTX structure, geometry, collisions, contrast, and slide-plan alignment.
 
-This checks OOXML structure and text. Visual hierarchy, images, and whether a
-sentence is truly one key idea still need visual inspection.
+Checks OOXML structure, slide-plan contracts (including Harvard CS flipbook sequences
+and optional TOC), shape bounds, sibling shape overlaps/collisions, WCAG AA text
+contrast against backgrounds, and absence of stray slide numbers. Always follow
+automated checks with PDF/PNG visual inspection.
 """
 
 from __future__ import annotations
@@ -23,12 +25,23 @@ A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
 R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 PKG_REL = "{http://schemas.openxmlformats.org/package/2006/relationships}"
+MC = "{http://schemas.openxmlformats.org/markup-compatibility/2006}"
+M = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
+
 KINDS = {"cover", "toc", "section", "content", "recap", "conclusion", "qa"}
 BODY_KINDS = {"content", "recap", "conclusion"}
-DECK_TYPES = {"research_talk", "lecture", "internal_report"}
-QA_PATTERN = re.compile(r"(?:q\s*(?:&|and)\s*a|questions?\s*(?:&|and)\s*answers?)", re.I)
+DECK_TYPES = {"research_talk", "conference_talk", "lecture", "internal_report"}
+QA_PATTERN = re.compile(
+    r"(?:q\s*(?:&|and)\s*a|questions?(?:\s*(?:&|and)\s*answers?)?\??|câu\s+hỏi\??|hỏi\s*(?:&|và)?\s*đáp\??)",
+    re.I,
+)
 SLIDE_MEMBER = re.compile(r"ppt/slides/[^/]+\.xml\Z")
+HEX_RGB = re.compile(r"^[0-9A-Fa-f]{6}$")
 EPSILON = 1  # One EMU accommodates integer rounding in group transforms.
+OVERLAP_RATIO_THRESHOLD = 0.12
+CONTAINER_ENCLOSURE_RATIO = 0.85
+CONTAINER_AREA_RATIO = 1.8
+TEXT_DENSITY_WARN_WORDS = 40
 
 
 def normal(value: str) -> str:
@@ -45,6 +58,10 @@ def roman(number: int) -> str:
     return "".join(pieces)
 
 
+def _is_research_talk(deck_type: str) -> bool:
+    return deck_type in {"research_talk", "conference_talk"}
+
+
 def validate_plan(plan: object) -> list[str]:
     errors: list[str] = []
     if not isinstance(plan, dict) or not isinstance(plan.get("slides"), list):
@@ -52,9 +69,14 @@ def validate_plan(plan: object) -> list[str]:
     slides = plan["slides"]
     deck_type = plan.get("deck_type", "research_talk")
     if not isinstance(deck_type, str) or deck_type not in DECK_TYPES:
-        errors.append(f"Invalid deck_type {deck_type!r}; use research_talk, lecture, or internal_report.")
-    if len(slides) < 5:
-        errors.append("Plan needs a cover, TOC, section content, and a closing section.")
+        errors.append(
+            f"Invalid deck_type {deck_type!r}; use research_talk, conference_talk, lecture, or internal_report."
+        )
+    if len(slides) < 3:
+        errors.append("Plan needs at least a cover, body content, and a closing slide.")
+
+    seq_steps: dict[str, list[tuple[int, int, int]]] = {}
+
     for number, slide in enumerate(slides, 1):
         label = f"Plan slide {number}"
         if not isinstance(slide, dict):
@@ -67,22 +89,52 @@ def validate_plan(plan: object) -> list[str]:
         title = slide.get("title")
         if not isinstance(title, str) or not title.strip():
             errors.append(f"{label} needs a nonempty 'title' string.")
+
         section = slide.get("section")
-        if kind in {"section", *BODY_KINDS}:
+        if kind == "section":
             if not isinstance(section, str) or not section.strip():
-                errors.append(f"{label} ({kind}) needs a nonempty 'section' string.")
+                errors.append(f"{label} (section) needs a nonempty 'section' string.")
+        elif kind in BODY_KINDS:
+            if section is not None and (not isinstance(section, str) or not section.strip()):
+                errors.append(f"{label} ({kind}) 'section' must be a nonempty string or null.")
         elif section is not None:
             errors.append(f"{label} ({kind}) must have null or absent 'section'.")
+
+        sequence = slide.get("sequence")
+        has_sequence = sequence is not None
+        if has_sequence:
+            if not isinstance(sequence, dict):
+                errors.append(f"{label}: 'sequence' must be an object with id, step, total.")
+            else:
+                seq_id = sequence.get("id")
+                step = sequence.get("step")
+                total = sequence.get("total")
+                if not isinstance(seq_id, str) or not seq_id.strip():
+                    errors.append(f"{label}: sequence.id must be a nonempty string.")
+                elif (
+                    type(step) is not int or type(total) is not int
+                    or step < 1 or total < step
+                ):
+                    errors.append(f"{label}: sequence.step and sequence.total must satisfy 1 <= step <= total.")
+                else:
+                    seq_steps.setdefault(seq_id, []).append((number, step, total))
+
+        visual_only = bool(slide.get("visual_only", False))
         ideas = slide.get("ideas", [])
         if not isinstance(ideas, list) or any(not isinstance(x, str) or not x.strip() for x in ideas):
             errors.append(f"{label} 'ideas' must be an array of nonempty strings.")
-        elif kind in {"content", "recap"} and not 1 <= len(ideas) <= 3:
-            errors.append(f"{label} ({kind}) needs 1–3 key ideas; found {len(ideas)}.")
-        elif kind == "conclusion" and not 1 <= len(ideas) <= (2 if deck_type == "research_talk" else 3):
-            limit = "1–2" if deck_type == "research_talk" else "1–3"
-            errors.append(f"{label} (conclusion) needs {limit} key ideas; found {len(ideas)}.")
+        elif kind in {"content", "recap"}:
+            min_ideas = 0 if (visual_only or has_sequence) else 1
+            if not min_ideas <= len(ideas) <= 3:
+                errors.append(f"{label} ({kind}) needs {min_ideas}–3 key ideas; found {len(ideas)}.")
+        elif kind == "conclusion":
+            max_ideas = 2 if _is_research_talk(deck_type) else 3
+            min_ideas = 0 if visual_only else 1
+            if not min_ideas <= len(ideas) <= max_ideas:
+                errors.append(f"{label} (conclusion) needs {min_ideas}–{max_ideas} key ideas; found {len(ideas)}.")
         elif kind not in BODY_KINDS and ideas:
             errors.append(f"{label} ({kind}) must not list key ideas.")
+
         if kind == "toc":
             sections = slide.get("sections")
             if not isinstance(sections, list) or not sections or any(
@@ -93,84 +145,122 @@ def validate_plan(plan: object) -> list[str]:
                 errors.append(f"{label} lists a TOC section more than once.")
         elif "sections" in slide:
             errors.append(f"{label} may use 'sections' only on the TOC slide.")
-    for kind, required_index in (("cover", 0), ("toc", 1)):
-        count = sum(isinstance(s, dict) and s.get("kind") == kind for s in slides)
-        if count != 1:
-            errors.append(f"Plan must contain exactly one {kind} slide; found {count}.")
-        if not (0 <= required_index < len(slides) and isinstance(slides[required_index], dict)
-                and slides[required_index].get("kind") == kind):
-            errors.append(f"Plan {kind} slide is in the wrong position.")
+
+    for seq_id, entries in seq_steps.items():
+        steps = [step for _, step, _ in entries]
+        totals = {total for _, _, total in entries}
+        if len(totals) != 1:
+            errors.append(f"Sequence {seq_id!r} has inconsistent 'total' values: {sorted(totals)}.")
+        if steps != sorted(steps) or len(steps) != len(set(steps)):
+            errors.append(f"Sequence {seq_id!r} steps must be strictly increasing without duplicates.")
+
+    cover_count = sum(isinstance(s, dict) and s.get("kind") == "cover" for s in slides)
+    if cover_count != 1:
+        errors.append(f"Plan must contain exactly one cover slide; found {cover_count}.")
+    elif not (slides and isinstance(slides[0], dict) and slides[0].get("kind") == "cover"):
+        errors.append("Plan cover slide is in the wrong position.")
+
+    toc_indices = [i for i, s in enumerate(slides) if isinstance(s, dict) and s.get("kind") == "toc"]
+    if len(toc_indices) > 1:
+        errors.append(f"Plan may contain at most one toc slide; found {len(toc_indices)}.")
+    elif toc_indices and toc_indices[0] != 1:
+        errors.append("Plan toc slide is in the wrong position.")
+
     qa_count = sum(isinstance(s, dict) and s.get("kind") == "qa" for s in slides)
-    if qa_count > 1 or (qa_count == 1 and
-                        (not isinstance(slides[-1], dict) or slides[-1].get("kind") != "qa")):
+    if qa_count > 1 or (qa_count == 1 and (not isinstance(slides[-1], dict) or slides[-1].get("kind") != "qa")):
         errors.append("Plan may contain one Q&A slide, and it must be last.")
+
     conclusion_count = sum(isinstance(s, dict) and s.get("kind") == "conclusion" for s in slides)
     if conclusion_count != 1:
         errors.append(f"Plan must contain exactly one closing slide (kind conclusion); found {conclusion_count}.")
+
     if errors:
         return errors
 
-    toc_names = slides[1]["sections"]
-    expected = [normal(x) for x in toc_names]
-    final_section = expected[-1]
-    dividers = [normal(s["section"]) for s in slides if s["kind"] == "section"]
-    if dividers != expected:
-        errors.append("Section dividers must occur exactly once in TOC order: "
-                      + ", ".join(toc_names) + ".")
-    for ordinal, slide in enumerate((s for s in slides if s["kind"] == "section"), 1):
-        match = re.match(r"^([IVXLCDM]+)\.\s+(.+)$", slide["title"].strip(), re.I)
-        if match and (match.group(1).upper() != roman(ordinal) or
-                      normal(match.group(2)) != normal(slide["section"])):
-            errors.append(f"Section divider {ordinal} must use '{roman(ordinal)}. {slide['section']}' numbering.")
-    current: str | None = None
-    body_counts = {name: 0 for name in expected}
-    for number, slide in enumerate(slides, 1):
-        kind = slide["kind"]
-        if kind == "section":
-            current = normal(slide["section"])
-            if current not in body_counts:
-                errors.append(f"Plan slide {number} is an orphan section outside the TOC.")
-        elif kind in BODY_KINDS:
-            section = normal(slide["section"])
-            if current is None or section != current or section not in body_counts:
-                errors.append(f"Plan slide {number} ({kind}) is outside its section; "
-                              "place it after the matching divider.")
-            else:
-                body_counts[section] += 1
-            if kind == "conclusion" and section != final_section:
-                errors.append(f"Plan slide {number}: closing slide must belong to the final TOC section.")
-            if deck_type == "research_talk" and section == final_section and kind != "conclusion":
-                errors.append(f"Plan slide {number}: research-talk closing section may contain only its conclusion slide.")
-    for raw_name, key in zip(toc_names, expected):
-        if body_counts[key] == 0:
-            errors.append(f"TOC section {raw_name!r} has no body slide.")
+    # Validate TOC-to-divider alignment when TOC is present
+    if toc_indices:
+        toc_names = slides[1]["sections"]
+        expected = [normal(x) for x in toc_names]
+        final_section = expected[-1]
+        dividers = [normal(s["section"]) for s in slides if s["kind"] == "section"]
+        if dividers != expected:
+            errors.append(
+                "Section dividers must occur exactly once in TOC order: " + ", ".join(toc_names) + "."
+            )
+        for ordinal, slide in enumerate((s for s in slides if s["kind"] == "section"), 1):
+            match = re.match(r"^([IVXLCDM]+)\.\s+(.+)$", slide["title"].strip(), re.I)
+            if match and (
+                match.group(1).upper() != roman(ordinal)
+                or normal(match.group(2)) != normal(slide["section"])
+            ):
+                errors.append(
+                    f"Section divider {ordinal} must use '{roman(ordinal)}. {slide['section']}' numbering."
+                )
+        current: str | None = None
+        body_counts = {name: 0 for name in expected}
+        for number, slide in enumerate(slides, 1):
+            kind = slide["kind"]
+            if kind == "section":
+                current = normal(slide["section"])
+                if current not in body_counts:
+                    errors.append(f"Plan slide {number} is an orphan section outside the TOC.")
+            elif kind in BODY_KINDS:
+                raw_sec = slide.get("section")
+                if not raw_sec:
+                    errors.append(f"Plan slide {number} ({kind}) needs a section matching the TOC.")
+                    continue
+                section = normal(raw_sec)
+                if current is None or section != current or section not in body_counts:
+                    errors.append(
+                        f"Plan slide {number} ({kind}) is outside its section; "
+                        "place it after the matching divider."
+                    )
+                else:
+                    body_counts[section] += 1
+                if kind == "conclusion" and section != final_section:
+                    errors.append(f"Plan slide {number}: closing slide must belong to the final TOC section.")
+                if _is_research_talk(deck_type) and section == final_section and kind != "conclusion":
+                    errors.append(
+                        f"Plan slide {number}: research-talk closing section may contain only its conclusion slide."
+                    )
+        for raw_name, key in zip(toc_names, expected):
+            if body_counts[key] == 0:
+                errors.append(f"TOC section {raw_name!r} has no body slide.")
+
     closing_index = len(slides) - (2 if qa_count else 1)
     if slides[closing_index]["kind"] != "conclusion":
         errors.append("The final content slide must be the closing slide (kind conclusion).")
-    if deck_type == "research_talk" and (
-        closing_index < 1 or slides[closing_index - 1]["kind"] != "section" or
-        normal(slides[closing_index - 1].get("section", "")) != final_section
-    ):
-        errors.append("Research talk must end with its closing divider and one conclusion slide.")
+    if toc_indices and _is_research_talk(deck_type):
+        final_section = normal(slides[1]["sections"][-1])
+        if (
+            closing_index < 1
+            or slides[closing_index - 1]["kind"] != "section"
+            or normal(slides[closing_index - 1].get("section") or "") != final_section
+        ):
+            errors.append("Research talk with TOC must end with its closing divider and one conclusion slide.")
     if qa_count and not QA_PATTERN.fullmatch(normal(slides[-1]["title"])):
-        errors.append("Final Q&A title must be 'Q&A' or 'Questions and Answers'.")
+        errors.append("Final Q&A title must be 'Q&A', 'Questions?', or equivalent.")
     return errors
 
 
-# Six-number affine transforms let the same bounds check work for ordinary
+# Six-number affine transforms let bounds and overlap checks work for ordinary
 # shapes, rotated shapes, and shapes inside scaled/rotated groups.
 IDENTITY = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
 
 
 def affine_apply(m: tuple[float, ...], x: float, y: float) -> tuple[float, float]:
     a, b, c, d, e, f = m
-    return a*x + c*y + e, b*x + d*y + f
+    return a * x + c * y + e, b * x + d * y + f
 
 
 def affine_mul(left: tuple[float, ...], right: tuple[float, ...]) -> tuple[float, ...]:
     a, b, c, d, e, f = left
     g, h, i, j, k, l = right
-    return (a*g+c*h, b*g+d*h, a*i+c*j, b*i+d*j, a*k+c*l+e, b*k+d*l+f)
+    return (
+        a * g + c * h, b * g + d * h,
+        a * i + c * j, b * i + d * j,
+        a * k + c * l + e, b * k + d * l + f,
+    )
 
 
 def geometry_transform(xfrm: ET.Element, *, group: bool) -> tuple[tuple[float, ...], int, int]:
@@ -189,9 +279,11 @@ def geometry_transform(xfrm: ET.Element, *, group: bool) -> tuple[tuple[float, .
         if child_width <= 0 or child_height <= 0:
             raise ValueError("group child extent must be positive")
         sx, sy = width / child_width, height / child_height
-        local = (sx, 0.0, 0.0, sy,
-                 x - int(child_off.get("x", "0")) * sx,
-                 y - int(child_off.get("y", "0")) * sy)
+        local = (
+            sx, 0.0, 0.0, sy,
+            x - int(child_off.get("x", "0")) * sx,
+            y - int(child_off.get("y", "0")) * sy,
+        )
     else:
         local = (1.0, 0.0, 0.0, 1.0, float(x), float(y))
     flip_h, flip_v = xfrm.get("flipH") in {"1", "true"}, xfrm.get("flipV") in {"1", "true"}
@@ -200,9 +292,11 @@ def geometry_transform(xfrm: ET.Element, *, group: bool) -> tuple[tuple[float, .
         cx, cy = x + width / 2, y + height / 2
         cosine, sine = math.cos(angle), math.sin(angle)
         fh, fv = (-1.0 if flip_h else 1.0), (-1.0 if flip_v else 1.0)
-        turn = (cosine*fh, sine*fh, -sine*fv, cosine*fv,
-                cx - cosine*fh*cx + sine*fv*cy,
-                cy - sine*fh*cx - cosine*fv*cy)
+        turn = (
+            cosine * fh, sine * fh, -sine * fv, cosine * fv,
+            cx - cosine * fh * cx + sine * fv * cy,
+            cy - sine * fh * cx - cosine * fv * cy,
+        )
         local = affine_mul(turn, local)
     return local, width, height
 
@@ -215,19 +309,37 @@ def shape_xfrm(element: ET.Element) -> ET.Element | None:
     return None
 
 
-def check_shape_bounds(slide: ET.Element, width: int, height: int, number: int) -> list[str]:
+def _shape_name(element: ET.Element, fallback: str) -> str:
+    for path in (f"./{P}nvSpPr/{P}cNvPr", f"./{P}nvPicPr/{P}cNvPr", f"./{P}nvGraphicFramePr/{P}cNvPr"):
+        cnv = element.find(path)
+        if cnv is not None and cnv.get("name"):
+            return cnv.get("name", fallback)
+    return fallback
+
+
+def _element_has_text(element: ET.Element) -> bool:
+    for node in element.iter():
+        if node.tag in {A + "t", M + "t"} and node.text and node.text.strip():
+            return True
+    return False
+
+
+def _collect_shape_boxes(
+    slide: ET.Element, width: int, height: int, number: int
+) -> tuple[list[dict], list[str]]:
     errors: list[str] = []
+    boxes: list[dict] = []
     tree = slide.find(f"./{P}cSld/{P}spTree")
     if tree is None:
-        return [f"Slide {number}: missing shape tree."]
+        return [], [f"Slide {number}: missing shape tree."]
 
-    def visit(parent: ET.Element, transform: tuple[float, ...]) -> None:
-        for element in parent:
+    def visit(parent: ET.Element, transform: tuple[float, ...], in_group: bool) -> None:
+        for idx, element in enumerate(parent):
             kind = element.tag.rsplit("}", 1)[-1]
             if kind == "AlternateContent":
                 for choice in element:
                     if choice.tag.rsplit("}", 1)[-1] == "Choice":
-                        visit(choice, transform)
+                        visit(choice, transform, in_group)
                 continue
             if kind not in {"sp", "pic", "cxnSp", "graphicFrame", "grpSp"}:
                 continue
@@ -239,26 +351,153 @@ def check_shape_bounds(slide: ET.Element, width: int, height: int, number: int) 
                 own, shape_width, shape_height = geometry_transform(xfrm, group=(kind == "grpSp"))
                 combined = affine_mul(transform, own)
                 if kind == "grpSp":
-                    visit(element, combined)
+                    visit(element, combined, True)
                     continue
-                corners = [affine_apply(combined, x, y) for x, y in (
-                    (0, 0), (shape_width, 0), (shape_width, shape_height), (0, shape_height)
-                )]
+                corners = [
+                    affine_apply(combined, x, y)
+                    for x, y in ((0, 0), (shape_width, 0), (shape_width, shape_height), (0, shape_height))
+                ]
                 xs, ys = [p[0] for p in corners], [p[1] for p in corners]
-                if min(xs) < -EPSILON or min(ys) < -EPSILON or max(xs) > width + EPSILON or max(ys) > height + EPSILON:
+                x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
+                if x0 < -EPSILON or y0 < -EPSILON or x1 > width + EPSILON or y1 > height + EPSILON:
                     errors.append(
                         f"Slide {number}: {kind} exceeds slide bounds "
-                        f"({round(min(xs))}, {round(min(ys))})–"
-                        f"({round(max(xs))}, {round(max(ys))}) vs {width} × {height} EMU."
+                        f"({round(x0)}, {round(y0)})–({round(x1)}, {round(y1)}) vs {width} × {height} EMU."
                     )
+                if kind in {"sp", "pic", "graphicFrame"} and (x1 - x0) > 0 and (y1 - y0) > 0:
+                    has_text = _element_has_text(element) if kind == "sp" else False
+                    has_content = has_text or kind in {"pic", "graphicFrame"}
+                    boxes.append({
+                        "x0": x0, "y0": y0, "x1": x1, "y1": y1,
+                        "area": (x1 - x0) * (y1 - y0),
+                        "kind": kind,
+                        "name": _shape_name(element, f"{kind}#{idx}"),
+                        "has_text": has_text,
+                        "has_content": has_content,
+                        "in_group": in_group,
+                    })
             except (TypeError, ValueError, ZeroDivisionError) as exc:
                 errors.append(f"Slide {number}: cannot check {kind} bounds: {exc}.")
 
-    visit(tree, IDENTITY)
+    visit(tree, IDENTITY, False)
+    return boxes, errors
+
+
+def check_shape_bounds(slide: ET.Element, width: int, height: int, number: int) -> list[str]:
+    _, errors = _collect_shape_boxes(slide, width, height, number)
     return errors
 
 
-M = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
+def check_shape_overlaps(boxes: list[dict], number: int) -> list[str]:
+    """Flag colliding sibling content shapes (ignoring clean background containers)."""
+    errors: list[str] = []
+    content_boxes = [b for b in boxes if b["has_content"]]
+    for i in range(len(content_boxes)):
+        a = content_boxes[i]
+        for j in range(i + 1, len(content_boxes)):
+            b = content_boxes[j]
+            ix0 = max(a["x0"], b["x0"])
+            iy0 = max(a["y0"], b["y0"])
+            ix1 = min(a["x1"], b["x1"])
+            iy1 = min(a["y1"], b["y1"])
+            if ix1 <= ix0 or iy1 <= iy0:
+                continue
+            inter = (ix1 - ix0) * (iy1 - iy0)
+            min_area = min(a["area"], b["area"])
+            max_area = max(a["area"], b["area"])
+            if min_area <= 0:
+                continue
+            ratio = inter / min_area
+            # Allow a non-text container (e.g. background image/frame) enclosing a smaller child
+            larger = a if a["area"] >= b["area"] else b
+            if (
+                ratio >= CONTAINER_ENCLOSURE_RATIO
+                and (max_area / min_area) >= CONTAINER_AREA_RATIO
+                and not larger["has_text"]
+            ):
+                continue
+            if ratio > OVERLAP_RATIO_THRESHOLD:
+                errors.append(
+                    f"Slide {number}: overlapping shapes ({a['name']} vs {b['name']}, "
+                    f"{round(ratio * 100)}% overlap)."
+                )
+    return errors
+
+
+def _relative_luminance(hex_rgb: str) -> float:
+    r = int(hex_rgb[0:2], 16) / 255.0
+    g = int(hex_rgb[2:4], 16) / 255.0
+    b = int(hex_rgb[4:6], 16) / 255.0
+
+    def lin(c: float) -> float:
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+
+
+def wcag_contrast_ratio(fg_hex: str, bg_hex: str) -> float:
+    l1 = _relative_luminance(fg_hex)
+    l2 = _relative_luminance(bg_hex)
+    hi, lo = max(l1, l2), min(l1, l2)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _solid_srgb(parent: ET.Element | None) -> str | None:
+    if parent is None:
+        return None
+    fill = parent.find(f"./{A}solidFill/{A}srgbClr")
+    if fill is not None:
+        val = fill.get("val", "")
+        if HEX_RGB.fullmatch(val):
+            return val.upper()
+    return None
+
+
+def check_text_contrast(slide: ET.Element, number: int) -> list[str]:
+    """Verify explicit RGB text runs meet WCAG 2.1 AA contrast against their background."""
+    errors: list[str] = []
+    bg_pr = slide.find(f"./{P}cSld/{P}bg/{P}bgPr")
+    slide_bg = _solid_srgb(bg_pr) or "FFFFFF"
+
+    tree = slide.find(f"./{P}cSld/{P}spTree")
+    if tree is None:
+        return errors
+
+    for sp in tree.iter(P + "sp"):
+        sp_pr = sp.find(f"./{P}spPr")
+        shape_bg = _solid_srgb(sp_pr) or slide_bg
+        name = _shape_name(sp, "shape")
+        for run in sp.iter(A + "r"):
+            text_el = run.find(A + "t")
+            if text_el is None or not text_el.text or not text_el.text.strip():
+                continue
+            rpr = run.find(A + "rPr")
+            fg = _solid_srgb(rpr)
+            if fg is None:
+                continue
+            sz_raw = rpr.get("sz") if rpr is not None else None
+            sz = int(sz_raw) if sz_raw and sz_raw.isdigit() else 1800
+            bold = (rpr.get("b") in {"1", "true"}) if rpr is not None else False
+            large = sz >= 1800 or (sz >= 1400 and bold)
+            required = 3.0 if large else 4.5
+            ratio = wcag_contrast_ratio(fg, shape_bg)
+            if ratio < required:
+                errors.append(
+                    f"Slide {number}: low text contrast ({ratio:.2f}:1 < {required:.1f}:1, "
+                    f"#{fg} on #{shape_bg}) in {name}."
+                )
+    return errors
+
+
+def check_slide_numbers(slide: ET.Element, number: int) -> list[str]:
+    """Flag stray slide-number fields or placeholders."""
+    for elem in slide.iter():
+        tag = elem.tag.rsplit("}", 1)[-1]
+        if tag == "fld" and (elem.get("type") or "").casefold() == "slidenum":
+            return [f"Slide {number}: stray slide number field found (slides must not show page numbers)."]
+        if tag == "ph" and (elem.get("type") or "").casefold() == "sldnum":
+            return [f"Slide {number}: stray slide number placeholder found (slides must not show page numbers)."]
+    return []
 
 
 def slide_paragraphs(root: ET.Element) -> list[str]:
@@ -348,7 +587,11 @@ def inspect_pptx(path: Path) -> tuple[list[list[str]], list[str]]:
                     slides.append([])
                     continue
                 slides.append(slide_paragraphs(root))
-                errors.extend(check_shape_bounds(root, width, height, number))
+                boxes, box_errors = _collect_shape_boxes(root, width, height, number)
+                errors.extend(box_errors)
+                errors.extend(check_shape_overlaps(boxes, number))
+                errors.extend(check_text_contrast(root, number))
+                errors.extend(check_slide_numbers(root, number))
             return slides, errors
     except (OSError, zipfile.BadZipFile, RuntimeError, ValueError) as exc:
         return [], [f"Cannot read PPTX ZIP {path}: {exc}."]
@@ -373,14 +616,28 @@ def compare_deck(plan: dict, actual: list[list[str]]) -> list[str]:
                     cursor = found
         elif slide["kind"] == "section" and normal(slide["section"]) not in text:
             errors.append(f"Slide {number} (section): name {slide['section']!r} is absent.")
-        for idea in slide.get("ideas", []):
-            if normal(idea) not in text:
-                errors.append(f"Slide {number} ({slide['kind']}): key idea {idea!r} is absent from slide text.")
+        if not slide.get("visual_only", False):
+            for idea in slide.get("ideas", []):
+                if normal(idea) not in text:
+                    errors.append(f"Slide {number} ({slide['kind']}): key idea {idea!r} is absent from slide text.")
         if slide["kind"] == "qa" and (
-            len(paragraphs) != 1 or not QA_PATTERN.fullmatch(normal(paragraphs[0]))
+            not (1 <= len(paragraphs) <= 2) or not QA_PATTERN.fullmatch(normal(paragraphs[0]))
         ):
-            errors.append(f"Slide {number} (Q&A): must contain only one Q&A text paragraph.")
+            errors.append(f"Slide {number} (Q&A): must lead with a Q&A headline and at most one short resource line.")
     return errors
+
+
+def check_text_density_warnings(plan: dict, actual: list[list[str]]) -> list[str]:
+    warnings: list[str] = []
+    for number, (slide, paragraphs) in enumerate(zip(plan.get("slides", []), actual), 1):
+        if slide.get("kind") in BODY_KINDS:
+            word_count = len(" ".join(paragraphs).split())
+            if word_count > TEXT_DENSITY_WARN_WORDS:
+                warnings.append(
+                    f"Slide {number}: {word_count} words exceeds {TEXT_DENSITY_WARN_WORDS}-word target; "
+                    "consider splitting into a flipbook sequence or replacing prose with a visual."
+                )
+    return warnings
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -397,13 +654,17 @@ def main(argv: list[str] | None = None) -> int:
     else:
         errors = validate_plan(plan)
     count = 0
+    warnings: list[str] = []
     if not errors:
         actual, pptx_errors = inspect_pptx(args.pptx)
         count = len(actual)
         errors.extend(pptx_errors)
         if actual:
             errors.extend(compare_deck(plan, actual))
-    result = {"ok": not errors, "slide_count": count, "errors": errors}
+            warnings.extend(check_text_density_warnings(plan, actual))
+    result: dict[str, object] = {"ok": not errors, "slide_count": count, "errors": errors}
+    if warnings:
+        result["warnings"] = warnings
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     elif errors:
@@ -411,7 +672,11 @@ def main(argv: list[str] | None = None) -> int:
         for error in errors:
             print(f"- {error}", file=sys.stderr)
     else:
-        print(f"PASS: {count} slides match the plan; ZIP/XML and shape bounds are valid.")
+        for warning in warnings:
+            print(f"WARN: {warning}", file=sys.stderr)
+        print(
+            f"PASS: {count} slides match the plan; ZIP/XML, bounds, overlaps, contrast, and slide-number checks passed."
+        )
     return 1 if errors else 0
 
 

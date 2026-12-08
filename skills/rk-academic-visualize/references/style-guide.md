@@ -1,55 +1,72 @@
-# Slide style and visual QA
+# Slide style, Harvard CS flipbook motion, and visual QA
 
-The bundled academic-template.pptx is a neutral layout gallery adapted from the author's preferred style. Reuse its geometry and rhythm, not its placeholder words. Text, tables, panels, and callouts should remain editable where practical.
+Build slides from this declarative design grammar rather than cloning a binary `.pptx` template. Keep every slide uncluttered, high-contrast, source-grounded, and visually verified.
 
-## Canvas and type
+## 1. Canvas, typography, and whitespace
 
-- 16:9, 13.333 × 7.5 inches (960 × 540 point equivalents); white background.
-- Arial throughout. Black or near-black body text (#111111 to #191C20), dark navy titles (#123B70), restrained gray supporting text (#444444 or #666666), light gray borders (#C7C7C7). Use at most two further accents for scientific graphics.
-- Main slide title about 27 pt bold. Body about 18–20 pt when possible. Panel headings about 15–19 pt. Footer and brief source label about 9–10 pt. If content needs smaller type, split it.
-- Text, diagrams, and charts stay inside generous margins. Avoid colored background blocks, drop shadows, heavy gradients, and decorative icons.
+- **Aspect ratio:** 16:9 (`13.333 × 7.5 in`, or `960 × 540 pt` / `1920 × 1080 px`).
+- **Whitespace:** Keep at least 35–40% open canvas. Maintain generous outer margins (≥ 0.6 in / 48 px) and inner card padding (≥ 0.18 in / 14 px).
+- **No slide/page numbers:** Do not place page numbers (`12/40`, `sldNum` placeholders) on slides. Use a subtle section kicker only when orienting a long deck.
+- **Typography:** Clean sans-serif (`Inter`, `Helvetica Neue`, `Arial`, or `SF Pro Display`) for prose; monospace (`JetBrains Mono`, `Fira Code`, or `Consolas`) for code.
+  - Assertion headline: 24–28 pt bold (1 line preferred, max 2 lines, 6–12 words).
+  - Body / diagram labels: 16–20 pt (never shrink below 14 pt to cram content — split into a sequence instead).
+  - Micro-source / attribution tag: 10–11 pt muted.
+- **Word budget:** Aim for ≤ 35 words per content slide (headline + visible labels). Treat > 40 words as a signal to split into a flipbook sequence or replace prose with a diagram.
 
-## Layout gallery
+## 2. High-contrast color modes (WCAG AA mandatory)
 
-Template slide numbers below are one-based. Select by content, then duplicate and reorder as needed. Do not ship the gallery itself as a finished deck.
+Every text run MUST satisfy **WCAG 2.1 AA contrast** against its actual container fill (≥ **4.5:1** for body text, ≥ **3.0:1** for large headings ≥ 18 pt and graphical elements). Never place medium-gray or dark text on a saturated/dark fill, or pastel text on a white background.
 
-| Template slide | Layout and use |
-| --- | --- |
-| 1 · Cover | Centered navy title, thin gray rule, presenter and affiliation. Meeting/date comes from the current request. |
-| 2 · TOC | Ordered section names with light outlines. The final entry names the closing section; omit Q&A. |
-| 3 · Divider | One large centered navy section name on white. |
-| 4 · Overview | Three grouped rows for an idea, evidence, and implication; adapt labels to the content. |
-| 5 · Flow | Editable shapes for a few simple steps or branches. Adapt the step count to the source; keep object identities and positions stable across a multislide sequence. |
-| 6 · Three-way comparison | Three equally weighted alternatives. Use only when the source truly has three comparable items. |
-| 7 · Result with numeric callouts | Chart or figure at left, one or two sourced numerical callouts at right. |
-| 8 · Table | Editable three-column table, up to three body rows, and one takeaway. Add or remove rows and columns to fit the material rather than shrinking type. |
-| 9 · Two-way comparison | Two aligned cards with the same criteria, useful for methods, concepts, or decisions. |
-| 10 · Result with short takeaways | Chart or figure at left and one or two short findings at right. Use when metrics alone would obscure the message. |
-| 11 · Full-width figure | Wide chart, code-rendered flow or topology, or image with one short caption when labels need room. |
-| 12 · Equation with explanation | Rendered LaTeX equation, definitions, and one worked implication or example. |
-| 13 · Closing | One to three short source-supported takeaways, adapted to conclusion, lecture recap, or report next steps. |
-| 14 · Q&A | Only “Q&A”, centered in navy; use when appropriate to the delivery. |
+- **Light Academic (default — best for papers, conferences, print):**
+  - Canvas: `#FFFFFF` (or subtle `#F8FAFC` for secondary panels).
+  - Primary / Headline: Deep Navy `#123B70` or `#1F4E79` (contrast > 8:1 on white).
+  - Body text: Near-black `#111827` (contrast > 17:1 on white).
+  - Muted secondary / captions: Slate `#475569` (contrast > 7:1 on white).
+  - Structural borders: Light gray `#CBD5E1` (never used for text).
+  - Restraint: At most 2 semantic accents (e.g., Crimson `#B91C1C` for bottlenecks/errors, Teal `#0F766E` for verified/success). Always pair color with shape, dash style, or direct text labels for grayscale legibility.
+- **Dark CS50 / Code-Heavy (optional — great for CS lectures & live demos):**
+  - Canvas: Deep Charcoal `#0F172A` or `#121212`.
+  - Primary text: Crisp White `#FFFFFF` (contrast > 15:1).
+  - Muted secondary: `#CBD5E1` (contrast > 10:1).
+  - Accents: High-contrast syntax hues (Sky `#38BDF8`, Emerald `#4ADE80`, Amber `#FBBF24`, Rose `#FB7185`) — always paired with dark text if used as a solid fill, or used as strokes/text on the dark canvas.
 
-Content slides use a small uppercase kicker, bold navy takeaway title, and thin gray rule. Use a small footer on TOC/content slides only when it helps identify the current deck. Never hardcode an old conference, institution, date, or author. No visible slide numbers.
+## 3. Harvard CS / CS50 Flipbook-Motion grammar
 
-The TOC's five entries and the closing slide's two bullets are examples. Add or remove them to match the actual sections and supported takeaways; never leave an empty placeholder or shrink text to preserve the example count.
+For pipelines, algorithms, system architectures, memory/data flows, and multi-step proofs, **do not cram everything onto one slide** and **do not use fragile PowerPoint entrance/exit animations**. Instead, build a **flipbook sequence** (3–8 consecutive slides):
 
-## Content density and flow choice
+1. **One state change per slide:** Each slide adds, highlights, or moves exactly one conceptual piece (a new pipeline stage, a data packet moving from stage A to stage B, a zoomed-in sub-mechanism, or one line of code/derivation).
+2. **Anchored geometry (zero jitter):** Persistent nodes stay at the exact same `(x, y)` coordinates across frames unless intentionally shifted (e.g., a Spotlight/Zoom transition where a centered block glides up to become a header while its internals appear below).
+3. **Three visual states:**
+   - **Active (current step):** Full opacity, primary or accent stroke/fill with high-contrast text.
+   - **Completed (prior steps):** Neutral calm fill/border at the exact anchored position so the audience keeps spatial memory.
+   - **Upcoming (future steps):** Either omitted until revealed or drawn as a subtle dashed outline.
+4. **Smooth motion across both formats:**
+   - **PPTX (`python-pptx`):** Name persistent shapes with a matching `!!` prefix across slides in the sequence (e.g., `!!stage_encoder`, `!!data_packet`, `!!arrow_1_2`) and run `scripts/inject-morph.py` to add PowerPoint Morph (`p159:morph option="byObject"`, 0.75s, with `<p:fade/>` fallback). Plays smoothly like Keynote Magic Move in PowerPoint/Keynote and exports cleanly as a static flipbook in PDF.
+   - **HTML (Reveal.js / print HTML):** Mark consecutive slides `<section data-auto-animate>` and give persistent elements matching `data-id="..."`. Interpolates smoothly in the browser and prints frame-by-frame to PDF.
 
-- Give each content slide one clear takeaway and one to three main ideas. Select the layout and amount of detail for a projected slide: readable at presentation size, with enough context to understand the visual and no redundant filler. A divider or Q&A slide is intentionally sparse.
-- For a short, simple flow, use editable shapes from layout 5 and adjust the number of steps. For a topology or process with many branches, crossings, repeated states, or tight geometry, draw the diagram in Python or JavaScript and insert it into layout 11; use layout 10 when one or two takeaways need to sit beside it. Choose by whether labels and relationships remain clear, not by a fixed step count.
-- If a flow or table cannot fit with readable labels, split it into a sequence of slides. Preserve positions and visual encodings between states, then add a brief recap at the end. If a content slide feels empty, combine closely related supported ideas or add a useful visual; do not add prose solely to occupy space.
-- Follow the slide plan's `visual` purpose. A code-generated chart or relationship diagram usually explains evidence better than an icon. Keep a text-only slide when its reason is clear; do not insert a decorative icon to clear a warning. Review the source, license and placement rules in `references/visual-assets.md` before using an external file.
+## 4. Composition patterns (choose by content, not a rigid template)
 
-## Figures, equations, citations
+Vary composition naturally across a deck so consecutive slides never feel monotonous:
+- **Hero / Section opener:** Full-canvas short title (or 1 bold word/question) with generous whitespace.
+- **Visual roadmap (optional alternative to stiff TOC):** A 3–5 step horizontal strip or timeline showing the talk arc.
+- **Anchored pipeline / flipbook sequence (`k/N`):** 3–8 consecutive slides stepping through a workflow, architecture, or derivation.
+- **Full-width figure / chart:** Spine-free matplotlib/vector chart (no top/right spines, direct bar/line labels, readable axis titles) with one crisp assertion headline.
+- **Split visual + 1–2 callouts:** Diagram or chart on the left (60–65% width) + 1–2 sourced metric callouts or concise takeaways on the right.
+- **Worked example / dialogue / code spotlight:** Clean chat pair (`User` / `Agent`), directory tree, or highlighted code block (≤ 12 lines) showing a concrete case.
+- **Clean comparison (2 or 3 columns):** Aligned criteria with short phrases, never walls of prose.
+- **Equation + annotation:** Editable native OMML (PPTX) or KaTeX/MathJax (HTML) equation with direct variable callouts and one concrete implication.
+- **Closing / Q&A:** 1–3 crisp takeaways or a clean Q&A slide (optionally with a short resource/repo/handout line).
 
-- Diagram nodes, edges, flow arrows, and labels must represent the actual model. For a graph, distinguish logical requested connections from physical links and show only the construction claimed by the source.
-- Use color sparingly and encode every series or edge class with a second cue: square/triangle/circle markers, solid/dashed lines, or patterns. Test a grayscale rendering. Legends must match the marks drawn in the plot.
-- Insert formulas as editable native OMML equations via DrawingML (`a14:m`). For inline equations (e.g. `$Ax=b$`), use `<a14:m><m:oMath>...</m:oMath></a14:m>` within the same paragraph (`<a:p>`), with `Cambria Math` typeface and font size matching the surrounding run (`<a:rPr sz="...">`). Wrap the shape in `mc:AlternateContent` with fallback to preserve compatibility across presentation viewers. For block/display equations, use `<a14:m><m:oMathPara><m:oMath>...</m:oMath></m:oMathPara></a14:m>`. Never use rasterized equation images or unicode approximations for text formulas. Compare the exported PDF result with the LaTeX source.
-- Brief attribution sits near each sourced figure, number, or claim; full citation or document/code location and caveat go into speaker notes. Do not allow notes to carry the only explanation needed to read a slide.
-- Put an asset's required credit where it survives the PDF export. Keep a long credit on a legible credits slide if the license permits; NIH BioArt calls for credit directly below the image. Speaker notes alone do not satisfy visible attribution. Preserve a source URL, license, change note and file hash in the deck's visual ledger.
+## 5. Delivery modes
 
-## Final visual inspection
+- **`lecture` (teaching / workshop):** Visual roadmap instead of stiff TOC, heavy use of flipbook sequences (`k/N`), worked examples, concrete tool/code walkthroughs, and actionable closing checklist.
+- **`conference_talk` / `research_talk`:** Tight 10–20 min pacing, strict assertion-evidence arc (*problem → gap → method → evidence → limitation → takeaway*), native OMML/LaTeX equations, publication-grade charts, concise on-slide source tags + full citations/caveats in speaker notes.
+- **`internal_report`:** Status, verified evidence, risks/decisions, and concrete next steps with owners.
 
-Render the whole deck as a PDF and review every page at fit-to-screen and at actual size. Check title and body hierarchy, text wrapping, margins, cropped elements, missing glyphs, graph topology, legend symbols, grayscale discrimination, readable axes, source labels, and accidental carry-over from the template. Verify that the TOC wording and divider wording agree exactly.
-Check whether each visual actually communicates its planned purpose and whether a text-only decision remains clear at projection size. Verify all external credits on the exported PDF, not only in the PPTX or notes.
+## 6. Strict 3-pillar visual & content QA
+
+Before delivering any deck, run the automated checks (`check-deck.py`, `check-visual-plan.py`) **and** export to PDF/PNG and visually inspect every single slide at readable resolution:
+
+1. **Zero overlaps or collisions:** No shapes sticking together, no text overflowing boxes, no arrows crossing labels or headers, no clipped edges.
+2. **Zero sunken/low-contrast text ("chữ chìm màu nền"):** Every label, badge, axis tick, and equation stands out clearly against its background in both full color and grayscale.
+3. **Zero content errors:** Every number, citation, formula, arrow direction, and diagram stage matches the tagged source ledger; no stray slide numbers; external asset credits survive PDF export.
