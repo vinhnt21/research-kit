@@ -2,7 +2,8 @@
 """Validate PPTX structure, geometry, collisions, contrast, and slide-plan alignment.
 
 Checks OOXML structure, slide-plan contracts (including Harvard CS flipbook sequences
-and optional TOC), shape bounds, sibling shape overlaps/collisions, WCAG AA text
+and optional TOC), shape bounds, sibling shape overlaps/collisions, minimum gaps
+between facing content shapes, readable connector/arrow length, WCAG AA text
 contrast against backgrounds, and absence of stray slide numbers. Always follow
 automated checks with PDF/PNG visual inspection.
 """
@@ -42,6 +43,16 @@ OVERLAP_RATIO_THRESHOLD = 0.12
 CONTAINER_ENCLOSURE_RATIO = 0.85
 CONTAINER_AREA_RATIO = 1.8
 TEXT_DENSITY_WARN_WORDS = 40
+EMU_PER_INCH = 914400
+# Spacing limits scale with slide height so they hold for any canvas size. On a
+# 7.5 in tall 16:9 slide they are 0.09 in between facing blocks, 0.30 in for a
+# one-headed arrow, and 0.45 in for a two-headed arrow.
+MIN_GAP_RATIO = 0.012
+MIN_ARROW_RATIO = {1: 0.04, 2: 0.06}
+ARROW_PRESETS = {
+    "rightArrow": 1, "leftArrow": 1, "upArrow": 1, "downArrow": 1,
+    "leftRightArrow": 2, "upDownArrow": 2, "notchedRightArrow": 1, "stripedRightArrow": 1,
+}
 
 
 def normal(value: str) -> str:
@@ -333,13 +344,13 @@ def _collect_shape_boxes(
     if tree is None:
         return [], [f"Slide {number}: missing shape tree."]
 
-    def visit(parent: ET.Element, transform: tuple[float, ...], in_group: bool) -> None:
+    def visit(parent: ET.Element, transform: tuple[float, ...], in_group: bool, group: int | None = None) -> None:
         for idx, element in enumerate(parent):
             kind = element.tag.rsplit("}", 1)[-1]
             if kind == "AlternateContent":
                 for choice in element:
                     if choice.tag.rsplit("}", 1)[-1] == "Choice":
-                        visit(choice, transform, in_group)
+                        visit(choice, transform, in_group, group)
                 continue
             if kind not in {"sp", "pic", "cxnSp", "graphicFrame", "grpSp"}:
                 continue
@@ -351,7 +362,7 @@ def _collect_shape_boxes(
                 own, shape_width, shape_height = geometry_transform(xfrm, group=(kind == "grpSp"))
                 combined = affine_mul(transform, own)
                 if kind == "grpSp":
-                    visit(element, combined, True)
+                    visit(element, combined, True, id(element) if group is None else group)
                     continue
                 corners = [
                     affine_apply(combined, x, y)
@@ -364,6 +375,22 @@ def _collect_shape_boxes(
                         f"Slide {number}: {kind} exceeds slide bounds "
                         f"({round(x0)}, {round(y0)})–({round(x1)}, {round(y1)}) vs {width} × {height} EMU."
                     )
+                heads, arrow_shape = _arrow_heads(element, kind)
+                if heads and not (kind == "sp" and _element_has_text(element)):
+                    start = affine_apply(combined, 0, 0)
+                    end = affine_apply(combined, shape_width, shape_height)
+                    if arrow_shape:
+                        length = max(x1 - x0, y1 - y0)
+                    else:
+                        length = math.hypot(end[0] - start[0], end[1] - start[1])
+                    boxes.append({
+                        "x0": x0, "y0": y0, "x1": x1, "y1": y1, "area": 0.0, "kind": "connector",
+                        "name": _shape_name(element, f"{kind}#{idx}"), "has_text": False,
+                        "has_content": False, "in_group": in_group, "group": group,
+                        "heads": heads, "length": length,
+                        "ends": [] if arrow_shape else [start, end],
+                    })
+                    continue
                 if kind in {"sp", "pic", "graphicFrame"} and (x1 - x0) > 0 and (y1 - y0) > 0:
                     has_text = _element_has_text(element) if kind == "sp" else False
                     has_content = has_text or kind in {"pic", "graphicFrame"}
@@ -375,12 +402,109 @@ def _collect_shape_boxes(
                         "has_text": has_text,
                         "has_content": has_content,
                         "in_group": in_group,
+                        "group": group,
                     })
             except (TypeError, ValueError, ZeroDivisionError) as exc:
                 errors.append(f"Slide {number}: cannot check {kind} bounds: {exc}.")
 
     visit(tree, IDENTITY, False)
     return boxes, errors
+
+
+def _arrow_heads(element: ET.Element, kind: str) -> tuple[int, bool]:
+    """Return (arrowhead count, drawn as a block-arrow preset) for connectors and arrow shapes."""
+    if kind not in {"sp", "cxnSp"}:
+        return 0, False
+    sp_pr = element.find(f"./{P}spPr")
+    if sp_pr is None:
+        return 0, False
+    preset = sp_pr.find(f"./{A}prstGeom")
+    if kind == "sp" and preset is not None and preset.get("prst") in ARROW_PRESETS:
+        return ARROW_PRESETS[preset.get("prst")], True
+    line = sp_pr.find(f"./{A}ln")
+    heads = 0
+    if line is not None:
+        for tag in ("headEnd", "tailEnd"):
+            end = line.find(A + tag)
+            if end is not None and end.get("type", "none") != "none":
+                heads += 1
+    if kind == "cxnSp" or (preset is not None and preset.get("prst") in {"line", "straightConnector1"}):
+        return heads, False
+    return 0, False
+
+
+def _enclosed_container(a: dict, b: dict, inter: float) -> bool:
+    min_area, max_area = min(a["area"], b["area"]), max(a["area"], b["area"])
+    if min_area <= 0:
+        return False
+    larger = a if a["area"] >= b["area"] else b
+    return (
+        inter / min_area >= CONTAINER_ENCLOSURE_RATIO
+        and max_area / min_area >= CONTAINER_AREA_RATIO
+        and not larger["has_text"]
+    )
+
+
+def _inches(emu: float) -> str:
+    return f"{emu / EMU_PER_INCH:.2f} in"
+
+
+def check_shape_spacing(boxes: list[dict], number: int, slide_height: int) -> list[str]:
+    """Flag facing content shapes that touch or sit closer than the minimum gap."""
+    errors: list[str] = []
+    min_gap = MIN_GAP_RATIO * slide_height
+    content = [b for b in boxes if b["has_content"]]
+    for i in range(len(content)):
+        a = content[i]
+        for b in content[i + 1:]:
+            if a.get("group") is not None and a.get("group") == b.get("group"):
+                continue
+            sx = max(b["x0"] - a["x1"], a["x0"] - b["x1"])
+            sy = max(b["y0"] - a["y1"], a["y0"] - b["y1"])
+            if sx < 0 and sy < 0:
+                ix = min(a["x1"], b["x1"]) - max(a["x0"], b["x0"])
+                iy = min(a["y1"], b["y1"]) - max(a["y0"], b["y0"])
+                inter = ix * iy
+                if _enclosed_container(a, b, inter):
+                    continue
+                ratio = inter / min(a["area"], b["area"]) if min(a["area"], b["area"]) > 0 else 0
+                if ratio <= OVERLAP_RATIO_THRESHOLD:
+                    errors.append(f"Slide {number}: shapes touch or overlap slightly ({a['name']} vs {b['name']}).")
+                continue
+            if sx >= 0 and sy >= 0:
+                continue
+            gap = sy if sx < 0 else sx
+            if gap < min_gap:
+                errors.append(
+                    f"Slide {number}: shapes too close ({a['name']} vs {b['name']}, "
+                    f"gap {_inches(gap)} < {_inches(min_gap)})."
+                )
+    return errors
+
+
+def check_connectors(boxes: list[dict], number: int, slide_height: int) -> list[str]:
+    """Flag arrows whose stem is too short to read, or whose ends sit deep inside a shape."""
+    errors: list[str] = []
+    content = [b for b in boxes if b["has_content"]]
+    depth = MIN_GAP_RATIO * slide_height
+    for arrow in (b for b in boxes if b["kind"] == "connector"):
+        need = MIN_ARROW_RATIO[min(arrow["heads"], 2)] * slide_height
+        if arrow["length"] < need:
+            errors.append(
+                f"Slide {number}: arrow {arrow['name']} is too short to read "
+                f"({_inches(arrow['length'])} < {_inches(need)}); widen the gap between the connected blocks."
+            )
+        for x, y in arrow["ends"]:
+            for box in content:
+                if box.get("group") is not None and box.get("group") == arrow.get("group"):
+                    continue
+                if box["x0"] + depth < x < box["x1"] - depth and box["y0"] + depth < y < box["y1"] - depth:
+                    errors.append(
+                        f"Slide {number}: arrow {arrow['name']} ends inside {box['name']}; "
+                        "attach it to the shape edge."
+                    )
+                    break
+    return errors
 
 
 def check_shape_bounds(slide: ET.Element, width: int, height: int, number: int) -> list[str]:
@@ -590,6 +714,8 @@ def inspect_pptx(path: Path) -> tuple[list[list[str]], list[str]]:
                 boxes, box_errors = _collect_shape_boxes(root, width, height, number)
                 errors.extend(box_errors)
                 errors.extend(check_shape_overlaps(boxes, number))
+                errors.extend(check_shape_spacing(boxes, number, height))
+                errors.extend(check_connectors(boxes, number, height))
                 errors.extend(check_text_contrast(root, number))
                 errors.extend(check_slide_numbers(root, number))
             return slides, errors
@@ -675,7 +801,8 @@ def main(argv: list[str] | None = None) -> int:
         for warning in warnings:
             print(f"WARN: {warning}", file=sys.stderr)
         print(
-            f"PASS: {count} slides match the plan; ZIP/XML, bounds, overlaps, contrast, and slide-number checks passed."
+            f"PASS: {count} slides match the plan; ZIP/XML, bounds, overlaps, spacing, arrows, contrast, "
+            "and slide-number checks passed."
         )
     return 1 if errors else 0
 

@@ -20,6 +20,9 @@ REQUIRED_ASSET_FIELDS = (
     "changes", "credit_line", "local_path", "sha256", "format",
 )
 HEX_SHA256 = re.compile(r"[0-9a-f]{64}\Z")
+NPM_CDN = re.compile(r"https://(?:cdn\.jsdelivr\.net/npm|unpkg\.com)/((?:@[^/@]+/)?[^/@]+)(?:@([^/]+))?/")
+PINNED_VERSION = re.compile(r"v?\d+(?:\.\d+){1,2}(?:-[A-Za-z0-9.]+)?\Z")
+PICTOGRAM_TYPES = {"diagram", "illustration", "mockup"}
 
 
 def check_sanitized_svg(path: Path, label: str, errors: list[str]) -> None:
@@ -140,6 +143,9 @@ def check_ledger(ledger: object, base: Path, refs: dict[str, set[int]], errors: 
                 errors.append(f"{label}: Tabler package URL must pin a numeric release.")
         elif "tabler-icons" in source_url and ("latest" in source_url or "main" in source_url):
             errors.append(f"{label}: Tabler source URL must pin a release, not latest/main.")
+        npm = NPM_CDN.match(source_url)
+        if npm and not (npm.group(2) and PINNED_VERSION.fullmatch(npm.group(2))):
+            errors.append(f"{label}: npm CDN URL for {npm.group(1)} must pin a numeric release.")
         slides = asset.get("slide_numbers")
         if not isinstance(slides, list) or not slides or any(type(s) is not int or s < 1 for s in slides):
             errors.append(f"{label}: slide_numbers must be a nonempty array of one-based integers.")
@@ -155,7 +161,8 @@ def check_ledger(ledger: object, base: Path, refs: dict[str, set[int]], errors: 
             errors.append(f"Asset {asset_id!r} is referenced on slides {sorted(slides)} but absent from the ledger.")
 
 
-def check_visuals(plan: object, require_visual: bool, ledger: object | None, base: Path) -> dict:
+def check_visuals(plan: object, require_visual: bool, ledger: object | None, base: Path,
+                  pictogram_review: bool = False) -> dict:
     errors: list[str] = []
     warnings: list[str] = []
     if not isinstance(plan, dict) or not isinstance(plan.get("slides"), list):
@@ -197,6 +204,18 @@ def check_visuals(plan: object, require_visual: bool, ledger: object | None, bas
             for field in ("purpose", "source"):
                 if not nonempty(visual.get(field)):
                     errors.append(f"{label}: visual.{field} is required for {visual_type}.")
+        pictograms = visual.get("pictograms", [])
+        if not isinstance(pictograms, list) or any(not nonempty(p) for p in pictograms):
+            errors.append(f"{label}: visual.pictograms must be an array of nonempty strings.")
+            pictograms = []
+        if (
+            pictogram_review and kind in BODY_KINDS and visual_type in PICTOGRAM_TYPES
+            and not visual.get("asset_ids") and not pictograms
+        ):
+            warnings.append(
+                f"{label}: {visual_type} declares no pictogram; check it is not only boxes of text, "
+                "or list its icons/glyphs in visual.pictograms."
+            )
         asset_ids = visual.get("asset_ids", [])
         if not isinstance(asset_ids, list) or any(not nonempty(a) for a in asset_ids):
             errors.append(f"{label}: visual.asset_ids must be an array of nonempty strings.")
@@ -223,6 +242,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("plan", type=Path, help="Slide plan JSON")
     parser.add_argument("ledger", nargs="?", type=Path, help="Optional external-asset ledger JSON")
     parser.add_argument("--require-visual", action="store_true", help="Require visual decisions on new content/recap slides")
+    parser.add_argument("--pictogram-review", action="store_true",
+                        help="Warn when a diagram/illustration/mockup declares no icon or glyph")
     parser.add_argument("--json", action="store_true", help="Print structured result")
     args = parser.parse_args(argv)
     try:
@@ -231,7 +252,8 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         result = {"ok": False, "slide_count": 0, "errors": [f"Cannot read input JSON: {exc}."], "warnings": []}
     else:
-        result = check_visuals(plan, args.require_visual, ledger, args.ledger.parent if args.ledger else args.plan.parent)
+        result = check_visuals(plan, args.require_visual, ledger,
+                               args.ledger.parent if args.ledger else args.plan.parent, args.pictogram_review)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:

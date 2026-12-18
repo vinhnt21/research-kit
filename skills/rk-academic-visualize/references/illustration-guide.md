@@ -14,6 +14,8 @@ Use these rules for publication-grade illustrations (LaTeX TikZ, Mermaid, SVG, a
 ## 2. Spatial layout and visual hierarchy
 - **Align and group**: Place entities that belong together near each other. Use consistent gaps and sizes so the hierarchy is visible without a legend.
 - **Padding and margins**: Keep a minimum gap between text and the card border so type does not overflow or touch the edge.
+- **Gaps sized by what they hold**: Two blocks joined by an arrow need room for the arrowhead plus a visible stem, and for a label beside it. Use the spacing tokens in `references/style-guide.md` §1.1 (in SVG, about 3% of the larger canvas side for a one-headed arrow, 4.5% for a two-headed one, and 1.5% between unconnected blocks). Place blocks on a grid with these gaps before drawing connectors; never shorten a connector to fit blocks that were placed first.
+- **Pictogram per block**: In a pipeline, architecture, or comparison, give each block one pictogram and a 2–4 word label instead of a sentence. Pick and harmonize icons with `references/visual-assets.md`; inline the sanitized SVG with `class="rkv-icon"` so the layout check counts it.
 
 ## 3. Flow meaning and readable connectors
 - **Match the interaction**:
@@ -104,9 +106,17 @@ gs -dSAFER -dNOPAUSE -dBATCH -sDEVICE=pngalpha -r300 -sOutputFile=figure-build/t
 
 XeLaTeX is an alternative when the source needs it. If Ghostscript is unavailable, an available `pdftoppm` can rasterize the PDF at 300 dpi. For Mermaid, export the actual `.mmd` through an available Mermaid renderer (for example `mmdc`); for SVG, use an available SVG-capable browser or rasterizer. Preserve source and vector output. A screenshot of the code, an unrelated preview, or successful compilation is not visual QA.
 
+For an SVG figure, run the crowding check before opening the raster (from this skill directory):
+
+```bash
+python3 scripts/check-svg-layout.py figure.svg
+```
+
+It reports overlapping or too-close blocks, estimated text overflow, arrows too short to read or ending inside a block, wires crossing labels, and wordy figures without a pictogram. Text width is estimated, so a pass still needs the visual inspection below. Use `<marker>`-based arrowheads (`marker-end`, `marker-start`) so arrows are recognized.
+
 Open the raster through the runtime's image-viewing capability and inspect the whole image plus crowded details at readable resolution. Check these six criteria:
 
-1. **Node gaps & zero collisions:** No touching/overlapping blocks, clipped math, or text outside its box; vertical edge gaps meet the height budget.
+1. **Node gaps & zero collisions:** No touching/overlapping blocks, clipped math, or text outside its box; vertical edge gaps meet the height budget; every arrow shows a visible stem, not only its head.
 2. **Wire/text clearance:** No wire crosses a formula, body text, header, or another wire's label; branch direction and arrowheads remain clear.
 3. **Label/border clearance:** No label is cut by a container border or sits on an adjacent lane; each label belongs to an identifiable segment.
 4. **Container bounds:** Every local node and label fits fully inside its intended card; comparable cards align, and shared termination sits below both.

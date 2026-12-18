@@ -174,6 +174,25 @@ export const content = {
         'Reverse-chronological record of mathematical toolchains, architectural milestones, and protocol refinements.',
       items: [
         {
+          date: '2026.12.18',
+          badge: 'Icon-Led Visuals v3.1.0',
+          badgeType: 'feature',
+          id: 'icon-led-visuals',
+          title: 'Pictogram-first diagrams, six pinned icon libraries & spacing QA',
+          description:
+            'rk-academic-visualize now pairs each diagram block with a pictogram instead of a sentence. Six open icon libraries (Phosphor, Tabler, Lucide, Iconoir, Material Symbols, Bootstrap Icons) are pinned to exact releases with a concept map and harmonized to one stroke weight, size, and color. Offline scripts icon-url.py, register-icon.py, and check-svg-layout.py handle pinned URLs, icon registration, and SVG crowding; check-deck.py now fails blocks set too close and arrows too short to read.',
+          image: {
+            src: '/examples/academic-visualize/icon-led-before-after-en.png',
+            width: 3200,
+            height: 1680,
+            alt: 'Before: four text-only pipeline boxes 8 px apart with arrows reduced to heads. After: four cards with harmonized Tabler, Phosphor, Lucide and Iconoir pictograms, short labels, and readable labelled arrows.',
+            openLabel: 'View the before and after pipeline figure at full size',
+            caption: 'Before / after · Icons: Tabler, Phosphor, Iconoir (MIT), Lucide (ISC) · Click to view full size',
+          },
+          link: 'https://github.com/vinhnt21/research-kit/blob/main/skills/rk-academic-visualize/references/visual-assets.md',
+          linkText: 'View Visual Asset Guide',
+        },
+        {
           date: '2026.12.08',
           badge: 'Suite v2.0 & Flipbook Slides',
           badgeType: 'feature',
@@ -849,6 +868,25 @@ export const content = {
       subtitle:
         'Ghi chép tuần tự theo thời gian về những bước nâng cấp công cụ toán học, kiểm tra slide và chuẩn hóa quy trình học thuật.',
       items: [
+        {
+          date: '2026.12.18',
+          badge: 'Visual Icon v3.1.0',
+          badgeType: 'feature',
+          id: 'icon-led-visuals',
+          title: 'Sơ đồ dẫn dắt bằng pictogram, sáu bộ icon đã pin & kiểm khoảng cách',
+          description:
+            'rk-academic-visualize nay ghép mỗi block sơ đồ với một pictogram thay cho câu chữ. Sáu bộ icon mở (Phosphor, Tabler, Lucide, Iconoir, Material Symbols, Bootstrap Icons) được pin đúng phiên bản kèm bảng ánh xạ khái niệm và đồng bộ về một độ dày nét, kích thước, màu. Các script offline icon-url.py, register-icon.py và check-svg-layout.py lo URL pinned, đăng ký icon và phát hiện hình SVG bị chật; check-deck.py nay báo lỗi khi block quá gần hoặc mũi tên quá ngắn để đọc.',
+          link: 'https://github.com/vinhnt21/research-kit/blob/main/skills/rk-academic-visualize/references/visual-assets.md',
+          image: {
+            src: '/examples/academic-visualize/icon-led-before-after-vi.png',
+            width: 3200,
+            height: 1680,
+            alt: 'Trước: bốn hộp quy trình toàn chữ cách nhau 8 px, mũi tên chỉ còn đầu. Sau: bốn thẻ có pictogram Tabler, Phosphor, Lucide, Iconoir đã đồng bộ, nhãn ngắn và mũi tên có nhãn dễ đọc.',
+            openLabel: 'Xem hình trước và sau ở kích thước đầy đủ',
+            caption: 'Trước / sau · Icon: Tabler, Phosphor, Iconoir (MIT), Lucide (ISC) · Bấm để xem kích thước đầy đủ',
+          },
+          linkText: 'Xem Hướng Dẫn Visual Asset',
+        },
         {
           date: '2026.12.08',
           badge: 'Suite v2.0 & Slide Flipbook',

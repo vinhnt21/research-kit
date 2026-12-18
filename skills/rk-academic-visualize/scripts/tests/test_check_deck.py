@@ -357,6 +357,99 @@ class CheckDeckTests(unittest.TestCase):
         self.assertTrue(any("strictly increasing" in e for e in check_deck.validate_plan(bad)))
 
 
+def spaced_slide(shapes):
+    """shapes: (name, x, y, cx, cy, text, extra) where extra may hold prst/heads/connector."""
+    root = ET.Element(P + "sld")
+    tree = ET.SubElement(ET.SubElement(root, P + "cSld"), P + "spTree")
+    for idx, (name, x, y, cx, cy, text, extra) in enumerate(shapes, 1):
+        kind = "cxnSp" if extra.get("connector") else "sp"
+        sp = ET.SubElement(tree, P + kind)
+        nv = ET.SubElement(sp, P + ("nvCxnSpPr" if kind == "cxnSp" else "nvSpPr"))
+        ET.SubElement(nv, P + "cNvPr", {"id": str(idx + 1), "name": name})
+        sp_pr = ET.SubElement(sp, P + "spPr")
+        xfrm = ET.SubElement(sp_pr, A + "xfrm")
+        ET.SubElement(xfrm, A + "off", {"x": str(x), "y": str(y)})
+        ET.SubElement(xfrm, A + "ext", {"cx": str(cx), "cy": str(cy)})
+        if extra.get("prst"):
+            ET.SubElement(sp_pr, A + "prstGeom", {"prst": extra["prst"]})
+        if extra.get("heads"):
+            line = ET.SubElement(sp_pr, A + "ln")
+            ET.SubElement(line, A + "tailEnd", {"type": "triangle"})
+            if extra["heads"] == 2:
+                ET.SubElement(line, A + "headEnd", {"type": "triangle"})
+        if text:
+            para = ET.SubElement(ET.SubElement(sp, P + "txBody"), A + "p")
+            ET.SubElement(ET.SubElement(para, A + "r"), A + "t").text = text
+    return root
+
+
+INCH = 914400
+SLIDE_W, SLIDE_H = int(13.333 * INCH), int(7.5 * INCH)
+
+
+def deck_findings(shapes):
+    root = spaced_slide(shapes)
+    boxes, errors = check_deck._collect_shape_boxes(root, SLIDE_W, SLIDE_H, 1)
+    return errors + check_deck.check_shape_overlaps(boxes, 1) + \
+        check_deck.check_shape_spacing(boxes, 1, SLIDE_H) + check_deck.check_connectors(boxes, 1, SLIDE_H)
+
+
+class SpacingAndArrowTests(unittest.TestCase):
+    def test_well_spaced_blocks_and_arrow_pass(self):
+        findings = deck_findings([
+            ("Card A", INCH, 2 * INCH, 3 * INCH, INCH, "Dataset", {}),
+            ("Arrow", 4 * INCH, int(2.5 * INCH), INCH, 0, "", {"connector": True, "heads": 1}),
+            ("Card B", 5 * INCH, 2 * INCH, 3 * INCH, INCH, "Model", {}),
+        ])
+        self.assertEqual([], findings)
+
+    def test_blocks_too_close_or_touching_fail(self):
+        close = deck_findings([
+            ("Card A", INCH, 2 * INCH, 3 * INCH, INCH, "Dataset", {}),
+            ("Card B", 4 * INCH + INCH // 20, 2 * INCH, 3 * INCH, INCH, "Model", {}),
+        ])
+        self.assertTrue(any("too close" in e for e in close))
+        touching = deck_findings([
+            ("Card A", INCH, 2 * INCH, 3 * INCH, INCH, "Dataset", {}),
+            ("Card B", 4 * INCH - INCH // 50, 2 * INCH, 3 * INCH, INCH, "Model", {}),
+        ])
+        self.assertTrue(any("touch or overlap slightly" in e for e in touching))
+
+    def test_diagonal_shapes_are_not_spacing_errors(self):
+        findings = deck_findings([
+            ("Card A", INCH, INCH, INCH, INCH, "A", {}),
+            ("Card B", 2 * INCH + 1000, 2 * INCH + 1000, INCH, INCH, "B", {}),
+        ])
+        self.assertEqual([], findings)
+
+    def test_short_arrow_between_close_blocks_fails(self):
+        findings = deck_findings([
+            ("Card A", INCH, 2 * INCH, 3 * INCH, INCH, "Researcher", {}),
+            ("Arrow", 4 * INCH, int(2.5 * INCH), int(0.2 * INCH), 0, "", {"connector": True, "heads": 1}),
+            ("Card B", int(4.2 * INCH), 2 * INCH, 3 * INCH, INCH, "Agent", {}),
+        ])
+        self.assertTrue(any("too short to read" in e for e in findings))
+
+    def test_two_headed_arrow_needs_more_room(self):
+        shapes = [("Two-way", INCH, INCH, int(0.35 * INCH), 0, "", {"connector": True, "heads": 2})]
+        self.assertTrue(any("too short" in e for e in deck_findings(shapes)))
+        shapes = [("One-way", INCH, INCH, int(0.35 * INCH), 0, "", {"connector": True, "heads": 1})]
+        self.assertEqual([], deck_findings(shapes))
+
+    def test_block_arrow_preset_and_buried_end(self):
+        preset = deck_findings([("Fat arrow", INCH, INCH, int(0.2 * INCH), int(0.2 * INCH), "", {"prst": "rightArrow"})])
+        self.assertTrue(any("too short" in e for e in preset))
+        buried = deck_findings([
+            ("Card", 3 * INCH, 2 * INCH, 3 * INCH, 2 * INCH, "Model", {}),
+            ("Arrow", INCH, 3 * INCH, 3 * INCH, 0, "", {"connector": True, "heads": 1}),
+        ])
+        self.assertTrue(any("ends inside Card" in e for e in buried))
+
+    def test_plain_line_without_heads_is_ignored(self):
+        findings = deck_findings([("Rule", INCH, INCH, int(0.1 * INCH), 0, "", {"connector": True})])
+        self.assertEqual([], findings)
+
+
 if __name__ == "__main__":
     unittest.main()
 

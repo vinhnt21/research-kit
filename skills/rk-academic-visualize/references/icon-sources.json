@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "verified": "2026-12-18",
+  "mirrors": [
+    "https://cdn.jsdelivr.net/npm/{package}@{version}/{path}",
+    "https://unpkg.com/{package}@{version}/{path}"
+  ],
+  "default_stroke": 1.5,
+  "libraries": {
+    "phosphor": {
+      "package": "@phosphor-icons/core",
+      "version": "2.1.1",
+      "creator": "Phosphor Icons",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "styles": {
+        "regular": {"path": "assets/regular/{name}.svg", "paint": "fill", "language": "line", "weight": 1.5},
+        "duotone": {"path": "assets/duotone/{name}-duotone.svg", "paint": "fill", "language": "accent", "weight": 1.5},
+        "fill": {"path": "assets/fill/{name}-fill.svg", "paint": "fill", "language": "accent", "weight": 1.5}
+      }
+    },
+    "tabler": {
+      "package": "@tabler/icons",
+      "version": "3.59.0",
+      "creator": "Tabler Icons (Paweł Kuna)",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "styles": {
+        "outline": {"path": "icons/outline/{name}.svg", "paint": "stroke", "language": "line", "weight": 2},
+        "filled": {"path": "icons/filled/{name}.svg", "paint": "fill", "language": "accent", "weight": 2}
+      }
+    },
+    "lucide": {
+      "package": "lucide-static",
+      "version": "1.94.0",
+      "creator": "Lucide Contributors",
+      "license": "ISC",
+      "license_path": "LICENSE",
+      "styles": {
+        "default": {"path": "icons/{name}.svg", "paint": "stroke", "language": "line", "weight": 2}
+      }
+    },
+    "iconoir": {
+      "package": "iconoir",
+      "version": "7.12.2",
+      "creator": "Iconoir (Luca Burgio and contributors)",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "styles": {
+        "regular": {"path": "icons/regular/{name}.svg", "paint": "stroke", "language": "line", "weight": 1.5},
+        "solid": {"path": "icons/solid/{name}.svg", "paint": "fill", "language": "accent", "weight": 1.5}
+      }
+    },
+    "material": {
+      "package": "@material-symbols/svg-400",
+      "version": "0.51.0",
+      "creator": "Google Material Symbols",
+      "license": "Apache-2.0",
+      "license_path": "LICENSE",
+      "styles": {
+        "outlined": {"path": "outlined/{name}.svg", "paint": "fill", "language": "line", "weight": 2},
+        "rounded": {"path": "rounded/{name}.svg", "paint": "fill", "language": "line", "weight": 2}
+      }
+    },
+    "bootstrap": {
+      "package": "bootstrap-icons",
+      "version": "1.13.2",
+      "creator": "The Bootstrap Authors",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "styles": {
+        "default": {"path": "icons/{name}.svg", "paint": "fill", "language": "line", "weight": 1.5}
+      }
+    }
+  },
+  "concepts": {
+    "dataset": [["phosphor", "database"], ["tabler", "database"], ["lucide", "database"], ["iconoir", "database"], ["material", "database"], ["bootstrap", "database"]],
+    "ai-model": [["phosphor", "brain"], ["tabler", "brain"], ["lucide", "brain"], ["iconoir", "brain"], ["material", "neurology"]],
+    "neural-network": [["phosphor", "graph"], ["tabler", "topology-star-3"], ["lucide", "network"], ["material", "hub"], ["bootstrap", "diagram-3"]],
+    "gpu-chip": [["phosphor", "cpu"], ["tabler", "cpu"], ["lucide", "cpu"], ["iconoir", "cpu"], ["material", "memory"], ["bootstrap", "cpu"]],
+    "server": [["phosphor", "hard-drives"], ["tabler", "server"], ["lucide", "server"], ["material", "dns"], ["bootstrap", "hdd-stack"]],
+    "cloud": [["phosphor", "cloud"], ["tabler", "cloud"], ["lucide", "cloud"], ["iconoir", "cloud"], ["material", "cloud"], ["bootstrap", "cloud"]],
+    "researcher": [["phosphor", "user"], ["tabler", "user"], ["lucide", "user"], ["iconoir", "user"], ["material", "person"], ["bootstrap", "person"]],
+    "team": [["phosphor", "users-three"], ["tabler", "users-group"], ["lucide", "users"], ["iconoir", "group"], ["material", "group"], ["bootstrap", "people"]],
+    "teaching": [["phosphor", "chalkboard-teacher"], ["tabler", "school"], ["lucide", "graduation-cap"], ["material", "school"], ["bootstrap", "mortarboard"]],
+    "paper": [["phosphor", "file-text"], ["tabler", "file-text"], ["lucide", "file-text"], ["iconoir", "page"], ["material", "article"], ["bootstrap", "file-earmark-text"]],
+    "pdf": [["phosphor", "file-pdf"], ["tabler", "file-type-pdf"], ["material", "picture_as_pdf"], ["bootstrap", "file-earmark-pdf"]],
+    "book": [["phosphor", "book-open"], ["tabler", "book"], ["lucide", "book-open"], ["iconoir", "book"], ["material", "menu_book"], ["bootstrap", "book"]],
+    "code": [["phosphor", "code"], ["tabler", "code"], ["lucide", "code"], ["iconoir", "code"], ["material", "code"], ["bootstrap", "code-slash"]],
+    "terminal": [["phosphor", "terminal-window"], ["tabler", "terminal-2"], ["lucide", "terminal"], ["iconoir", "terminal"], ["material", "terminal"], ["bootstrap", "terminal"]],
+    "experiment": [["phosphor", "flask"], ["tabler", "flask"], ["lucide", "flask-conical"], ["iconoir", "flask"], ["material", "science"]],
+    "microscope": [["phosphor", "microscope"], ["tabler", "microscope"], ["lucide", "microscope"], ["material", "biotech"]],
+    "bar-chart": [["phosphor", "chart-bar"], ["tabler", "chart-bar"], ["lucide", "chart-column"], ["iconoir", "stats-up-square"], ["material", "bar_chart"], ["bootstrap", "bar-chart"]],
+    "trend": [["phosphor", "chart-line-up"], ["tabler", "chart-line"], ["lucide", "chart-line"], ["iconoir", "graph-up"], ["material", "show_chart"], ["bootstrap", "graph-up"]],
+    "graph": [["phosphor", "graph"], ["tabler", "affiliate"], ["lucide", "share-2"], ["material", "hub"], ["bootstrap", "diagram-3"]],
+    "network": [["phosphor", "share-network"], ["tabler", "network"], ["lucide", "network"], ["material", "lan"], ["bootstrap", "diagram-2"]],
+    "lock": [["phosphor", "lock"], ["tabler", "lock"], ["lucide", "lock"], ["iconoir", "lock"], ["material", "lock"], ["bootstrap", "lock"]],
+    "trust-boundary": [["phosphor", "shield-check"], ["tabler", "shield-check"], ["lucide", "shield-check"], ["iconoir", "shield-check"], ["material", "verified_user"], ["bootstrap", "shield-check"]],
+    "key": [["phosphor", "key"], ["tabler", "key"], ["lucide", "key-round"], ["iconoir", "key"], ["material", "key"], ["bootstrap", "key"]],
+    "warning": [["phosphor", "warning"], ["tabler", "alert-triangle"], ["lucide", "triangle-alert"], ["iconoir", "warning-triangle"], ["material", "warning"], ["bootstrap", "exclamation-triangle"]],
+    "success": [["phosphor", "check-circle"], ["tabler", "circle-check"], ["lucide", "circle-check"], ["iconoir", "check-circle"], ["material", "check_circle"], ["bootstrap", "check-circle"]],
+    "failure": [["phosphor", "x-circle"], ["tabler", "circle-x"], ["lucide", "circle-x"], ["iconoir", "xmark-circle"], ["material", "cancel"], ["bootstrap", "x-circle"]],
+    "search": [["phosphor", "magnifying-glass"], ["tabler", "search"], ["lucide", "search"], ["iconoir", "search"], ["material", "search"], ["bootstrap", "search"]],
+    "settings": [["phosphor", "gear"], ["tabler", "settings"], ["lucide", "settings"], ["iconoir", "settings"], ["material", "settings"], ["bootstrap", "gear"]],
+    "parameters": [["phosphor", "sliders-horizontal"], ["tabler", "adjustments-horizontal"], ["lucide", "sliders-horizontal"], ["material", "tune"], ["bootstrap", "sliders"]],
+    "time": [["phosphor", "clock"], ["tabler", "clock"], ["lucide", "clock"], ["iconoir", "clock"], ["material", "schedule"], ["bootstrap", "clock"]],
+    "upload": [["phosphor", "upload-simple"], ["tabler", "upload"], ["lucide", "upload"], ["iconoir", "upload"], ["material", "upload"], ["bootstrap", "upload"]],
+    "download": [["phosphor", "download-simple"], ["tabler", "download"], ["lucide", "download"], ["iconoir", "download"], ["material", "download"], ["bootstrap", "download"]],
+    "folder": [["phosphor", "folder"], ["tabler", "folder"], ["lucide", "folder"], ["iconoir", "folder"], ["material", "folder"], ["bootstrap", "folder"]],
+    "agent": [["phosphor", "robot"], ["tabler", "robot"], ["lucide", "bot"], ["material", "smart_toy"], ["bootstrap", "robot"]],
+    "chat": [["phosphor", "chat-circle-text"], ["tabler", "message-circle"], ["lucide", "message-circle"], ["iconoir", "chat-bubble"], ["material", "chat"], ["bootstrap", "chat-dots"]],
+    "idea": [["phosphor", "lightbulb"], ["tabler", "bulb"], ["lucide", "lightbulb"], ["iconoir", "light-bulb"], ["material", "lightbulb"], ["bootstrap", "lightbulb"]],
+    "goal": [["phosphor", "target"], ["tabler", "target"], ["lucide", "target"], ["material", "track_changes"], ["bootstrap", "bullseye"]],
+    "compare": [["phosphor", "scales"], ["tabler", "scale"], ["lucide", "scale"], ["material", "balance"]],
+    "world": [["phosphor", "globe"], ["tabler", "world"], ["lucide", "globe"], ["iconoir", "globe"], ["material", "public"], ["bootstrap", "globe"]],
+    "atom": [["phosphor", "atom"], ["tabler", "atom"], ["lucide", "atom"], ["iconoir", "atom"]],
+    "dna": [["phosphor", "dna"], ["tabler", "dna"], ["lucide", "dna"], ["material", "genetics"]],
+    "function": [["phosphor", "function"], ["tabler", "math-function"], ["lucide", "square-function"], ["material", "function"]],
+    "filter": [["phosphor", "funnel"], ["tabler", "filter"], ["lucide", "funnel"], ["iconoir", "filter"], ["material", "filter_alt"], ["bootstrap", "funnel"]],
+    "loop": [["phosphor", "arrows-clockwise"], ["tabler", "refresh"], ["lucide", "refresh-cw"], ["iconoir", "refresh"], ["material", "autorenew"], ["bootstrap", "arrow-repeat"]],
+    "exchange": [["phosphor", "arrows-left-right"], ["tabler", "arrows-exchange"], ["lucide", "arrow-left-right"], ["material", "swap_horiz"], ["bootstrap", "arrow-left-right"]],
+    "integration": [["phosphor", "plugs-connected"], ["tabler", "plug-connected"], ["lucide", "plug"], ["material", "power"], ["bootstrap", "plug"]],
+    "image": [["phosphor", "image"], ["tabler", "photo"], ["lucide", "image"], ["iconoir", "media-image"], ["material", "image"], ["bootstrap", "image"]]
+  }
+}

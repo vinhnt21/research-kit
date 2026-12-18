@@ -1,34 +1,75 @@
 # Visual assets for academic slides and figures
 
-Choose a visual for the claim before looking for a file. Data calls for a chart from the underlying values; a process or trust boundary calls for an editable or code-generated diagram; a real specimen or device calls for a verified photograph or specialist illustration. Use an icon only when it helps the audience distinguish a component or action. A concise definition, equation, caveat, or conclusion may remain text-only with a reason in `slide-plan.json`.
+Choose a visual for the claim before looking for a file. Data calls for a chart from the underlying values; a process or trust boundary calls for an editable or code-generated diagram; a real specimen or device calls for a verified photograph or specialist illustration. A concise definition, equation, caveat, or conclusion may remain text-only with a reason in `slide-plan.json`.
 
-## Sources and reuse
+## Pictograms make diagrams readable
+
+A diagram made only of labelled boxes reads as text. Give each block of a pipeline, architecture, or comparison a pictogram that names its role (dataset, model, GPU, researcher, trust boundary, result), then shorten the label to two to four words. The icon carries recognition; the label carries the exact term. Keep icons for distinguishing components, actions, and states; do not add them to equations, caveats, or data charts, and do not add one purely as ornament.
+
+Aim for one pictogram per block and the same size for every pictogram in a figure. Record the icons a slide uses in `visual.pictograms` (concept keys such as `["dataset", "ai-model"]`) or `visual.asset_ids`, so `check-visual-plan.py --pictogram-review` can find diagrams that are still only boxes of text.
+
+## Icon libraries
+
+[icon-sources.json](icon-sources.json) pins six open icon libraries to exact npm releases and maps about fifty academic concepts to two to six candidates each. Every pinned path was fetched successfully on the date in its `verified` field.
+
+| Key | Library | License | Strength | Styles (language) |
+| --- | --- | --- | --- | --- |
+| `phosphor` | Phosphor | MIT | Education, AI, office, files; six weights of one drawing | `regular` (line), `duotone`, `fill` (accent) |
+| `tabler` | Tabler | MIT | Computing, process, security; over 5000 icons | `outline` (line), `filled` (accent) |
+| `lucide` | Lucide | ISC | Minimal strokes that stay sharp when small | `default` (line) |
+| `iconoir` | Iconoir | MIT | Science and engineering, even thin strokes | `regular` (line), `solid` (accent) |
+| `material` | Material Symbols | Apache-2.0 | Widest coverage, devices and science | `outlined`, `rounded` (line) |
+| `bootstrap` | Bootstrap Icons | MIT | UI and hardware basics | `default` (line) |
+
+Choose by concept, not by library: run `python3 scripts/icon-url.py --concept dataset --language line` and take the candidate that reads clearest at the final size. Mixing libraries in one figure is expected; harmonize them as below. For biology and medicine, the specialist sources in the next table still apply.
 
 | Source | Best use | Acquisition rule |
 | --- | --- | --- |
-| [Tabler Icons](https://tabler.io/license) | Consistent general icons for computing, process, and security | MIT. Prefer a selected SVG from the [official package](https://github.com/tabler/tabler-icons/blob/main/packages/icons/README.md), pin the package release in the URL, and retain its copyright/license notice with distributed asset copies. Do not bundle the whole library. |
 | [BioIcons](https://github.com/duerrsimon/bioicons#credits) | Biology and laboratory objects | License and credit vary by icon. Read the item's metadata; the repository's code license does not cover every image. |
 | [NIH BioArt](https://bioart.niaid.nih.gov/terms) | Biomedical and scientific objects | Check the individual entry and its license. Place the required credit directly below the image. |
 | [Servier Medical Art](https://smart.servier.com/terms-of-use/) | Medical illustrations | Verify that the selected file is in the CC BY 4.0 medical-image library; credit creator, source, license, and changes. |
 | [SciDraw](https://scidraw.io/licensing) | Specialist scientific drawings | Check the specific item's author and license before reuse. |
 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia) | Real photographs and context | Use the individual file page for author, license, version, and required attribution. |
 
-Do not build an automatic search, download, or bundled library around [unDraw](https://undraw.co/license); its terms restrict those integrations. Lucide or Phosphor can be manually considered if Tabler lacks a meaningful match, but avoid mixing stroke styles on one deck. Recheck source terms when acquiring an item, because licenses and item pages can change.
+Do not build an automatic search, download, or bundled library around [unDraw](https://undraw.co/license); its terms restrict those integrations. Recheck source terms when acquiring a specialist item, because licenses and item pages can change.
 
 Use AI-generated imagery only for a clearly conceptual, non-data metaphor when the destination's policy permits it. Record the provider, prompt/reference, date, and changes in the ledger. Do not synthesize specimen photos, experimental results, charts, or a scientific mechanism that the sources do not establish.
 
-## Selected-asset workflow
+## Harmonize icons from several libraries
 
-1. Match the asset to a `visual.purpose` and source-backed claim. Reject an attractive file with no explanatory role.
-2. Retrieve the selected asset from HTTPS. For Tabler, use a release-pinned package URL such as `https://cdn.jsdelivr.net/npm/@tabler/icons@<version>/icons/outline/<name>.svg`; never use `latest` in the reproducible record. For specialist sources, inspect the item page manually and record its own license before retrieval. Do not fetch with credentials or cookies.
-3. Save the raw file beside the deck, normally under `assets/raw/`. Record its SHA-256, URL, creator, license, license URL, version or access date, and exact slide use. Cache only files actually selected for the deck.
-4. For SVG, check type and size, then run `python3 scripts/sanitize-svg.py assets/raw/icon.svg assets/sanitized/icon.svg` from this skill directory. The tool rejects active content, DTD/entities, unknown elements, event attributes, and external resources. Never render or preview an untrusted raw SVG first.
-5. Rasterize the sanitized SVG with an available local renderer at the size needed for projection, save the PNG under `assets/rendered/`, and record the renderer/version and hashes. `python-pptx` inserts the PNG; retain raw and sanitized SVG for audit. If no safe renderer is available, mark the asset unverified and use a native shape or omit it rather than inserting raw SVG.
-6. Add the actual credit to the slide or a legible credits slide according to the item's terms. NIH BioArt requires it directly below the image. Verify placement in the exported PDF. Speaker notes may carry the full source and caveat but cannot be the sole visible credit.
+`register-icon.py` makes icons from different libraries read as one set. It and the figure must follow the same rules:
+
+1. **One visual language per figure or deck.** Pick `line` (outline icons) or `accent` (duotone, filled, or line icons on a tinted badge) and keep every icon in it. `icon-url.py --language` filters candidates.
+2. **One stroke weight.** Stroke icons are rescaled to the same visual width on a 24-unit grid (default 1.5, `--stroke`). Phosphor, Iconoir, and Bootstrap Icons draw at about 1.5; Tabler, Lucide, and Material Symbols at about 2. Use `--stroke 2` when the figure is mostly Material Symbols.
+3. **One frame.** Every icon is written at the same size (`--size`), whatever its source `viewBox` (24, 16, 256, or Material's `0 -960 960 960`).
+4. **Badge for accent.** `--badge #E6EEF8` places a line icon on a rounded, lightly tinted square, so it matches duotone icons without gradients or shadows.
+5. **Palette color.** `currentColor` and missing fills become one palette color (`--color`, default `#123B70`); use at most two semantic accent colors from the style guide.
+6. **Contact sheet before use.** Run `register-icon.py sheet` on the chosen icons and inspect the PNG for uneven weight, optical size, or meaning lost in grayscale.
+
+## Acquisition: scripts stay offline, the agent fetches
+
+Scripts in this skill never call a network API. Release-pinned npm file paths are immutable once published, so they are the only URLs the configuration holds.
+
+1. Match the icon to a `visual.purpose` and a source-backed claim. Reject an attractive file with no explanatory role.
+2. Print candidate URLs: `python3 scripts/icon-url.py --concept <concept>` or `python3 scripts/icon-url.py <library> <name> --style <style>`. Each record lists the jsDelivr URL, then the unpkg mirror of the same npm file.
+3. Fetch the file yourself with the runtime's fetch tool or `curl` over HTTPS, without credentials or cookies, into a download folder beside the deck. If the first mirror fails, try the next; if both fail, take the next candidate for the same concept from another library; only then fall back to a native shape and record the reason. Never fetch a `latest`, branch, or search URL.
+4. Register it offline:
+
+   ```bash
+   python3 scripts/register-icon.py register downloads/database.svg \
+     --library tabler --name database --source-url <URL actually used> \
+     --out-dir assets --ledger visual-ledger.json --slides 4 --badge "#E6EEF8"
+   ```
+
+   The script sanitizes the raw file (rejecting active content, DTD/entities, unknown elements, event attributes, and external resources), harmonizes it, re-sanitizes the result, renders a PNG with the first available local renderer (`rsvg-convert`, `resvg`, `inkscape`, `magick`, `cairosvg`, or headless Chrome/Chromium), and writes the ledger entry with hashes. Use `--figure "Figure 2"` instead of `--slides` for a paper figure. Exit code 2 means the PNG was not rendered; render the sanitized SVG with another available tool, or mark the asset unverified and use a native shape. A sandboxed runtime may block headless Chrome; report that rather than inserting raw SVG.
+5. Inline the sanitized SVG in an SVG or HTML figure, or insert the PNG with `python-pptx`. Retain raw, sanitized, and rendered files for audit; cache only files actually selected.
+6. Add the actual credit to the slide, the figure caption, or a legible credits slide according to the item's terms. NIH BioArt requires it directly below the image. Verify placement in the exported PDF. Speaker notes may carry the full source and caveat but cannot be the sole visible credit. Lucide's license comment is dropped by sanitizing, so the ledger's `license` and `credit_line` carry it.
+
+To raise a pinned version, edit only `icon-sources.json`, fetch one icon per changed style from each mirror, and update its `verified` date.
 
 ## Visual ledger contract
 
-Save `visual-ledger.json` beside the deck when external assets are used. The linter expects an `assets` array. Each entry has a unique `asset_id`; `slide_numbers` are one-based plan positions. Paths are relative to the ledger directory, and the SHA-256 is of the file at `local_path`. Keep other retained raw/sanitized/rendered files in the same deck output and list their hashes in `derivatives` when applicable.
+Save `visual-ledger.json` beside the deck when external assets are used. The linter expects an `assets` array. Each entry has a unique `asset_id`; `slide_numbers` are one-based plan positions. Paths are relative to the ledger directory, and the SHA-256 is of the file at `local_path`. Keep other retained raw/sanitized/rendered files in the same deck output and list their hashes in `derivatives` when applicable. `register-icon.py` writes this shape, plus an `icon` object naming the library, style, name, and language.
 
 ```json
 {
@@ -39,9 +80,9 @@ Save `visual-ledger.json` beside the deck when external assets are used. The lin
       "source_url": "https://cdn.jsdelivr.net/npm/@tabler/icons@<version>/icons/outline/shield.svg",
       "creator": "Tabler Icons",
       "license": "MIT",
-      "license_url": "https://tabler.io/license",
-      "version_or_accessed": "release version or YYYY-MM-DD access date",
-      "changes": "stroke recolored to navy",
+      "license_url": "https://cdn.jsdelivr.net/npm/@tabler/icons@<version>/LICENSE",
+      "version_or_accessed": "@tabler/icons@<version>",
+      "changes": "recolored to #123B70; stroke width normalized to 1.5 on a 24-unit grid",
       "credit_line": "Shield icon: Tabler Icons, MIT",
       "local_path": "assets/raw/shield.svg",
       "sha256": "64 lowercase hexadecimal characters",
@@ -57,4 +98,4 @@ Save `visual-ledger.json` beside the deck when external assets are used. The lin
 
 The example is a shape guide, not a downloadable asset record; replace placeholders with the fetched version and measured hashes. Add `provider`, `prompt_or_reference`, `generated_at`, and `destination_policy` for an AI conceptual image. If an asset is omitted after review, remove its `asset_id` from the slide plan and do not imply it appeared in the deck.
 
-Run `python3 scripts/check-visual-plan.py <slide-plan.json> [visual-ledger.json] --require-visual` on a new deck. The linter checks plan and provenance fields; it cannot determine whether the graphic communicates the science. Render and inspect the final PDF for that judgment, including grayscale and credit visibility. Older plans can run without `--require-visual`.
+Run `python3 scripts/check-visual-plan.py <slide-plan.json> [visual-ledger.json] --require-visual --pictogram-review` on a new deck. The linter checks plan and provenance fields, requires npm CDN URLs to pin a numeric release, and warns when a diagram declares no pictogram; it cannot determine whether the graphic communicates the science. Render and inspect the final PDF for that judgment, including grayscale and credit visibility. Older plans can run without `--require-visual`.

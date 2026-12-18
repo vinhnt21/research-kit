@@ -151,7 +151,19 @@ export const docsContent = {
         },
         {
           label: "Check Visual Decisions and External Asset Provenance",
-          cmd: "python3 skills/rk-academic-visualize/scripts/check-visual-plan.py slide-plan.json --require-visual\n# If external assets are used, insert visual-ledger.json before --require-visual.",
+          cmd: "python3 skills/rk-academic-visualize/scripts/check-visual-plan.py slide-plan.json --require-visual --pictogram-review\n# If external assets are used, insert visual-ledger.json before --require-visual.",
+        },
+        {
+          label: "Find Pinned Icon URLs Across Six Open Libraries (Offline)",
+          cmd: "python3 skills/rk-academic-visualize/scripts/icon-url.py --concept dataset --language line\n# Fetch one URL yourself; on failure try the next mirror, then the next library.",
+        },
+        {
+          label: "Register, Harmonize, and Render a Downloaded Icon",
+          cmd: "python3 skills/rk-academic-visualize/scripts/register-icon.py register downloads/database.svg --library tabler --name database --out-dir assets --ledger visual-ledger.json --slides 4",
+        },
+        {
+          label: "Check an SVG Figure for Crowded Blocks and Short Arrows",
+          cmd: "python3 skills/rk-academic-visualize/scripts/check-svg-layout.py figure.svg",
         },
         {
           label: "Sanitize a Selected SVG Before PNG Rendering",
@@ -341,10 +353,10 @@ export const docsContent = {
           domain: "Scientific Visualization & Slides",
           examples: "View the TikZ figure and native-equation slide in the development log; click an image to enlarge it",
           duty: "Scientific TikZ, Mermaid, and SVG figures with verified layout; source-grounded talk slides with native inline OMML math, explicit visual decisions, and per-asset provenance.",
-          invariant: "Preserve source algorithm stages and five figure checks. For each new content slide, choose a source-backed chart, diagram, selected licensed asset, or justified text-only layout. Sanitize external SVG before PNG rendering and inspect visible credit in the exported PDF. Unavailable rendering or image inspection means unverified.",
+          invariant: "Preserve source algorithm stages and five figure checks. For each new content slide, choose a source-backed chart, icon-led diagram, selected licensed asset, or justified text-only layout. Size gaps for arrows, not just to avoid overlap. Sanitize external SVG before PNG rendering and inspect visible credit in the exported PDF. Unavailable rendering or image inspection means unverified.",
           promptVi: "Dùng @rk-academic-visualize vẽ luồng hai pass bằng TikZ từ [nguồn]. Giữ đúng các bước, tính khoảng cách theo chiều cao thực, bố trí dây và nhãn loopback dễ đọc, rồi render, mở ảnh và sửa đủ năm tiêu chí trực quan.",
           promptEn: "Use @rk-academic-visualize to draw a two-pass TikZ flow from [source]. Preserve its stages, use actual node heights, route and label loopbacks clearly, then render, open the image, and fix all five visual checks.",
-          files: "references/illustration-guide.md, references/style-guide.md, references/visual-assets.md, scripts/inject-math.py, scripts/inject-morph.py, scripts/check-deck.py, scripts/check-visual-plan.py, scripts/sanitize-svg.py",
+          files: "references/illustration-guide.md, references/style-guide.md, references/visual-assets.md, references/icon-sources.json, scripts/inject-math.py, scripts/inject-morph.py, scripts/check-deck.py, scripts/check-visual-plan.py, scripts/check-svg-layout.py, scripts/icon-url.py, scripts/register-icon.py, scripts/sanitize-svg.py",
         },
       ],
     },
@@ -636,7 +648,19 @@ export const docsContent = {
         },
         {
           label: "Kiểm tra quyết định visual và nguồn gốc asset ngoài",
-          cmd: "python3 skills/rk-academic-visualize/scripts/check-visual-plan.py slide-plan.json --require-visual\n# Nếu dùng asset ngoài, chèn visual-ledger.json trước --require-visual.",
+          cmd: "python3 skills/rk-academic-visualize/scripts/check-visual-plan.py slide-plan.json --require-visual --pictogram-review\n# Nếu dùng asset ngoài, chèn visual-ledger.json trước --require-visual.",
+        },
+        {
+          label: "Tìm URL icon đã pin trong sáu bộ icon mở (offline)",
+          cmd: "python3 skills/rk-academic-visualize/scripts/icon-url.py --concept dataset --language line\n# Tự tải một URL; nếu lỗi thử mirror kế tiếp, rồi bộ icon khác.",
+        },
+        {
+          label: "Đăng ký, đồng bộ và render icon đã tải",
+          cmd: "python3 skills/rk-academic-visualize/scripts/register-icon.py register downloads/database.svg --library tabler --name database --out-dir assets --ledger visual-ledger.json --slides 4",
+        },
+        {
+          label: "Kiểm tra hình SVG: block quá gần, mũi tên quá ngắn",
+          cmd: "python3 skills/rk-academic-visualize/scripts/check-svg-layout.py figure.svg",
         },
         {
           label: "Làm sạch SVG đã chọn trước khi render PNG",
@@ -826,10 +850,10 @@ export const docsContent = {
           domain: "Minh Họa Khoa Học & Slide",
           examples: "Xem hình TikZ và slide công thức native trong nhật ký cải tiến; bấm ảnh để phóng to",
           duty: "Vẽ hình khoa học TikZ, Mermaid và SVG có bố cục đã kiểm tra; làm slide bám nguồn với toán inline native OMML, quyết định visual rõ và nguồn gốc theo từng asset.",
-          invariant: "Giữ đúng các bước thuật toán trong nguồn và năm tiêu chí kiểm tra hình. Mỗi slide nội dung mới chọn chart/diagram bám nguồn, asset có license hoặc bố cục chỉ có chữ với lý do rõ. Làm sạch SVG ngoài trước khi render PNG và kiểm tra credit hiện trên PDF. Chưa render hoặc chưa mở ảnh thì ghi rõ chưa xác minh.",
+          invariant: "Giữ đúng các bước thuật toán trong nguồn và năm tiêu chí kiểm tra hình. Mỗi slide nội dung mới chọn chart/sơ đồ có pictogram bám nguồn, chừa khoảng hở đủ cho mũi tên, asset có license hoặc bố cục chỉ có chữ với lý do rõ. Làm sạch SVG ngoài trước khi render PNG và kiểm tra credit hiện trên PDF. Chưa render hoặc chưa mở ảnh thì ghi rõ chưa xác minh.",
           promptVi: "Dùng @rk-academic-visualize vẽ luồng hai pass bằng TikZ từ [nguồn]. Giữ đúng các bước, tính khoảng cách theo chiều cao thực, bố trí dây và nhãn loopback dễ đọc, rồi render, mở ảnh và sửa đủ năm tiêu chí trực quan.",
           promptEn: "Use @rk-academic-visualize to draw a two-pass TikZ flow from [source]. Preserve its stages, use actual node heights, route and label loopbacks clearly, then render, open the image, and fix all five visual checks.",
-          files: "references/illustration-guide.md, references/style-guide.md, references/visual-assets.md, scripts/inject-math.py, scripts/inject-morph.py, scripts/check-deck.py, scripts/check-visual-plan.py, scripts/sanitize-svg.py",
+          files: "references/illustration-guide.md, references/style-guide.md, references/visual-assets.md, references/icon-sources.json, scripts/inject-math.py, scripts/inject-morph.py, scripts/check-deck.py, scripts/check-visual-plan.py, scripts/check-svg-layout.py, scripts/icon-url.py, scripts/register-icon.py, scripts/sanitize-svg.py",
         },
       ],
     },

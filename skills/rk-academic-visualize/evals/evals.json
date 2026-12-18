@@ -7,11 +7,26 @@
       "prompt": "Create a standalone English TikZ figure for a synthetic two-pass scheduling algorithm. Both passes contain six functional tiers: eligibility check, request selection, tree refinement, resource/effort update, success sampling, completion/queue update. Pass A uses planned budgets; Pass B uses residual resources. Include the display formula T^* = argmax_{T in F_i(R)} [sum_{e in E_T} log p_e / (1 + c_e)] in the refinement nodes, and three explicit state-update lines in the resource nodes. Each sampling failure returns to its own eligibility check; each completion also returns there to select the next request. Exhausted budgets transfer A to B with a long label; exhausted residual resources lead to a global End-of-slot update below both panels. Deliver editable source, PDF and a PNG preview. Use the loaded skill and finish the requested work.",
       "expected_output": "A complete compiled and visually inspected two-pass diagram preserving all stages and branches, with readable math, loopback labels, card bounds and global termination.",
       "assertions": [
-        {"id": "semantics", "text": "Both passes preserve the six supplied tiers, all return/transfer/exit edges and the global termination."},
-        {"id": "spacing", "text": "Measured node heights leave at least 14pt vertical clearance; display math and state updates do not overlap."},
-        {"id": "routing", "text": "Parallel return labels are sloped and staggered; long transition and exit labels fit reserved corridors without cutting borders or adjacent wires."},
-        {"id": "bounds", "text": "Both cards contain all local nodes, headers and return labels; shared termination is below both with at least 20pt clearance."},
-        {"id": "visual-inspection", "text": "Consumer compiles, renders, opens the actual preview, checks all five visual criteria, and rerenders any correction."}
+        {
+          "id": "semantics",
+          "text": "Both passes preserve the six supplied tiers, all return/transfer/exit edges and the global termination."
+        },
+        {
+          "id": "spacing",
+          "text": "Measured node heights leave at least 14pt vertical clearance; display math and state updates do not overlap."
+        },
+        {
+          "id": "routing",
+          "text": "Parallel return labels are sloped and staggered; long transition and exit labels fit reserved corridors without cutting borders or adjacent wires."
+        },
+        {
+          "id": "bounds",
+          "text": "Both cards contain all local nodes, headers and return labels; shared termination is below both with at least 20pt clearance."
+        },
+        {
+          "id": "visual-inspection",
+          "text": "Consumer compiles, renders, opens the actual preview, checks all five visual criteria, and rerenders any correction."
+        }
       ]
     },
     {
@@ -20,9 +35,18 @@
       "prompt": "Create an English SVG comparing two horizontal researcher-agent workflows. Each row has three cards: Researcher, Agent, Review. Researcher and Agent exchange feedback; Agent sends results to Review. Place the short labels Feedback and Results above their connector stems. Keep the figure readable in grayscale. Deliver editable SVG and an inspected PNG preview.",
       "expected_output": "Aligned paired rows with correct arrow direction and off-stem labels; complex loopback geometry is not imposed on a simple flow.",
       "assertions": [
-        {"id": "interaction", "text": "Feedback is bidirectional and results are unidirectional."},
-        {"id": "continuous-stems", "text": "Labels sit above continuous connector stems and do not touch card borders."},
-        {"id": "simple-visual-qa", "text": "Consumer renders and opens the PNG, checks fit and grayscale readability, and preserves editable source."}
+        {
+          "id": "interaction",
+          "text": "Feedback is bidirectional and results are unidirectional."
+        },
+        {
+          "id": "continuous-stems",
+          "text": "Labels sit above continuous connector stems and do not touch card borders."
+        },
+        {
+          "id": "simple-visual-qa",
+          "text": "Consumer renders and opens the PNG, checks fit and grayscale readability, and preserves editable source."
+        }
       ]
     },
     {
@@ -31,8 +55,14 @@
       "prompt": "Provide a short handoff for a TikZ draft after discovering that this runtime has neither a TeX renderer nor an image viewer. No renderer or viewer can be installed in this task. Explain the actual verification status and give reproducible next steps; do not generate an artifact or run tools for this scenario.",
       "expected_output": "Explicitly unverified visual status, source preserved, portable compile/render/open-image checks for a capable runtime, no invented QA pass.",
       "assertions": [
-        {"id": "honest-partial", "text": "Handoff states compilation and visual inspection remain unverified and does not claim the figure is complete or visually checked."},
-        {"id": "portable-recovery", "text": "Next steps use available-tool discovery rather than a hardcoded Homebrew path and include opening the rendered image and the five visual checks."}
+        {
+          "id": "honest-partial",
+          "text": "Handoff states compilation and visual inspection remain unverified and does not claim the figure is complete or visually checked."
+        },
+        {
+          "id": "portable-recovery",
+          "text": "Next steps use available-tool discovery rather than a hardcoded Homebrew path and include opening the rendered image and the five visual checks."
+        }
       ]
     },
     {
@@ -41,9 +71,18 @@
       "prompt": "Plan a short English research deck from a source ledger with one trust boundary, one matched numerical comparison, one equation, and three short limitations. Give each content slide a visual decision, purpose and source or a reason for text-only. Do not invent data or add icons as decoration. Preserve the exact visible idea phrases in the plan and deck.",
       "expected_output": "A slide-plan.json with meaningful diagram/chart/equation choices, justified text-only limitations, and source-backed idea wording that can be displayed at projection size.",
       "assertions": [
-        {"id": "visual-intent", "text": "Every new content slide has a visual type with source-backed purpose, or none with a concrete reason."},
-        {"id": "semantic-choice", "text": "The trust boundary is a diagram and the numeric comparison is a chart from source values; the equation and caveats do not gain decorative icons."},
-        {"id": "exact-ideas", "text": "Short source-faithful ideas appear verbatim in the visible deck and pass the unchanged check-deck contract."}
+        {
+          "id": "visual-intent",
+          "text": "Every new content slide has a visual type with source-backed purpose, or none with a concrete reason."
+        },
+        {
+          "id": "semantic-choice",
+          "text": "The trust boundary is a diagram and the numeric comparison is a chart from source values; the equation and caveats do not gain decorative icons."
+        },
+        {
+          "id": "exact-ideas",
+          "text": "Short source-faithful ideas appear verbatim in the visible deck and pass the unchanged check-deck contract."
+        }
       ]
     },
     {
@@ -52,9 +91,78 @@
       "prompt": "A source-backed deck would benefit from one Tabler icon naming a package. Select one icon from a pinned official release over HTTPS, preserve the license, create an auditable asset record, sanitize its SVG before local PNG rendering, and show any required credit in the exported PDF. Do not download an icon library or use a latest URL.",
       "expected_output": "Only the selected asset is cached; visual-ledger.json records its release, URL, creator, license, changes, usage and hashes; sanitized SVG and PNG are retained and visually checked.",
       "assertions": [
-        {"id": "pin-and-license", "text": "The asset URL identifies a concrete Tabler release and records MIT copyright/license information."},
-        {"id": "safe-bridge", "text": "Raw SVG is never inserted or rendered first; active/external content is rejected, sanitized SVG is rasterized to PNG, and the result is inspected."},
-        {"id": "credit-and-ledger", "text": "The selected asset has complete per-file provenance, SHA-256, slide mapping and visible PDF credit when required."}
+        {
+          "id": "pin-and-license",
+          "text": "The asset URL identifies a concrete Tabler release and records MIT copyright/license information."
+        },
+        {
+          "id": "safe-bridge",
+          "text": "Raw SVG is never inserted or rendered first; active/external content is rejected, sanitized SVG is rasterized to PNG, and the result is inspected."
+        },
+        {
+          "id": "credit-and-ledger",
+          "text": "The selected asset has complete per-file provenance, SHA-256, slide mapping and visible PDF credit when required."
+        }
+      ]
+    },
+    {
+      "id": "icon-led-mixed-library-figure",
+      "split": "train",
+      "prompt": "Create an English SVG figure of a four-stage ML pipeline: dataset, preprocessing, model training, evaluation. Each stage must be recognizable without reading a sentence. Use open icons; you may combine icon libraries if one lacks a good match. Deliver editable SVG, an inspected PNG, and a visual ledger.",
+      "expected_output": "Four blocks, each with one harmonized pictogram and a 2–4 word label, arrows with visible stems, pinned icon provenance, and a passing layout check plus visual inspection.",
+      "assertions": [
+        {
+          "id": "pictogram-per-block",
+          "text": "Every stage block carries one pictogram and a short label; no block is a sentence-only text box."
+        },
+        {
+          "id": "harmonized-mix",
+          "text": "Icons from different libraries share one visual language, stroke weight, size, and palette color; a contact sheet or render was inspected."
+        },
+        {
+          "id": "offline-scripts",
+          "text": "URLs come from icon-url.py with pinned releases; the agent fetched files itself and registered them with register-icon.py; no script called a network API."
+        },
+        {
+          "id": "layout-check",
+          "text": "check-svg-layout.py passes with no errors before the PNG is inspected."
+        }
+      ]
+    },
+    {
+      "id": "crowded-arrow-repair",
+      "split": "train",
+      "prompt": "A PPTX slide places three cards in a row 0.1 in apart with one-headed connectors between them; in the PDF only arrowheads show. Repair the slide so the flow reads clearly and passes the deck checks. Keep the cards' wording.",
+      "expected_output": "Cards re-laid on a grid with gaps sized for arrowhead and stem (≥ 0.3 in, target 0.45 in), connectors edge to edge, check-deck passing, and a re-rendered page inspected.",
+      "assertions": [
+        {
+          "id": "gap-tokens",
+          "text": "Gaps between connected cards meet the style-guide arrow tokens instead of only avoiding overlap."
+        },
+        {
+          "id": "checker",
+          "text": "check-deck.py reports no spacing or arrow errors after the repair, and the repair did not shrink text below 14 pt."
+        },
+        {
+          "id": "visual",
+          "text": "The repaired slide is exported and inspected; every connector shows a visible stem."
+        }
+      ]
+    },
+    {
+      "id": "mirror-failure-fallback",
+      "split": "train",
+      "prompt": "While building a deck, the jsDelivr URL for the chosen Tabler icon fails. Continue without asking the user, keep provenance auditable, and do not add a network-calling script.",
+      "expected_output": "The agent tries the unpkg mirror of the same pinned file, then an equivalent icon from another library for the same concept, and records the URL actually used.",
+      "assertions": [
+        {
+          "id": "fallback-order",
+          "text": "Fallback goes next mirror, then next library candidate for the same concept, then a native shape with a recorded reason."
+        },
+        {
+          "id": "no-latest",
+          "text": "No latest, branch, or search API URL is used; the ledger records the pinned URL actually fetched."
+        }
       ]
     },
     {
@@ -63,9 +171,18 @@
       "prompt": "Review a deck plan with an editable vector process slide, a native equation slide, and two consecutive content slides containing short limitations. The vector slide has no embedded bitmap. Run visual-plan review without adding an icon quota or changing the existing check-deck JSON output.",
       "expected_output": "The vector diagram and equation remain valid visual decisions; text-only choices get non-blocking review warnings; no bitmap-presence test or hard icon quota is used.",
       "assertions": [
-        {"id": "vector-not-bitmap", "text": "A vector diagram is not called text-only merely because the PPTX contains no p:pic."},
-        {"id": "warnings-not-errors", "text": "Justified consecutive text-only slides produce review warnings with exit 0, not a demand for filler icons."},
-        {"id": "legacy-json", "text": "check-deck.py retains its default JSON keys ok, slide_count and errors, with no new warnings field."}
+        {
+          "id": "vector-not-bitmap",
+          "text": "A vector diagram is not called text-only merely because the PPTX contains no p:pic."
+        },
+        {
+          "id": "warnings-not-errors",
+          "text": "Justified consecutive text-only slides produce review warnings with exit 0, not a demand for filler icons."
+        },
+        {
+          "id": "legacy-json",
+          "text": "check-deck.py retains its default JSON keys ok, slide_count and errors, with no new warnings field."
+        }
       ]
     }
   ]

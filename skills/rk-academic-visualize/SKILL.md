@@ -1,11 +1,11 @@
 ---
 name: rk-academic-visualize
-description: "Design publication-grade academic illustrations (LaTeX TikZ, Mermaid, SVG) and create flexible, non-text-heavy academic slide decks (Harvard CS flipbook motion, PPTX+OMML or HTML/PDF) with strict anti-overlap, contrast, and source-grounded QA."
+description: "Design publication-grade academic illustrations (LaTeX TikZ, Mermaid, SVG) and create flexible, non-text-heavy academic slide decks (Harvard CS flipbook motion, PPTX+OMML or HTML/PDF) with icon-led diagrams from six pinned open icon libraries, strict anti-overlap, spacing and arrow, contrast, and source-grounded QA."
 license: Apache-2.0
 compatibility: "Requires python3 for deck/SVG/math scripts; optional python-pptx, LibreOffice/Chromium, pdflatex/gs for rendering."
 metadata:
   author: vinhnt
-  version: "3.0.0"
+  version: "3.1.0"
   stage: "06-outputs"
 ---
 
@@ -31,7 +31,7 @@ When generating or refining figures, pipeline diagrams, system architectures, or
 
 Read [references/illustration-guide.md](references/illustration-guide.md) before laying out the figure. It owns height budgets, return-wire corridors, container bounds, contrast rules, and the render–inspect–repair gate. Use [assets/two-pass-flow.tex](assets/two-pass-flow.tex) as a runnable geometry example for comparable two-pass flows; adapt its stages to the source algorithm.
 
-When an external icon or illustration clarifies a real scientific object, read [references/visual-assets.md](references/visual-assets.md) before acquisition. Preserve the figure's source-grounded geometry and visual checks; an asset does not replace them.
+For pipelines, architectures, and comparisons, give each block a pictogram and a short label rather than a sentence. Read [references/visual-assets.md](references/visual-assets.md) before acquiring any icon or illustration: it pins six open icon libraries in [references/icon-sources.json](references/icon-sources.json), explains how to mix and harmonize them, and keeps every script offline (the agent fetches the pinned file and falls back across mirrors and libraries). Preserve the figure's source-grounded geometry and visual checks; an asset does not replace them.
 
 ### 1.1. Core principles
 
@@ -41,20 +41,23 @@ When an external icon or illustration clarifies a real scientific object, read [
 2. **Spatial Hygiene & Zero Collisions**:
    - Size vertical and horizontal gaps from actual rendered node heights (including display math and inner padding).
    - Never let text touch borders, nodes overlap sibling nodes, or wires cross labels/headers.
+   - Size the gap between connected blocks for the arrowhead, a visible stem, and any label (spacing tokens in `references/style-guide.md` §1.1). Blocks that do not touch can still crush the arrow between them.
 3. **Flow Semantics & Connector Legibility**:
    - Use directional arrows (`->`) for one-way data/control flow and bidirectional arrows (`<->`) for feedback or human–agent loops.
    - Lift short labels clear of arrow stems (`above=8pt`) so stems stay continuous.
 4. **High Contrast & Grayscale QA**:
    - Enforce WCAG AA contrast (≥ 4.5:1 for body text, ≥ 3.0:1 for large headings/graphics) so text never sinks into its background.
    - Never rely on color alone: pair color with shapes, dashes, or direct labels so the figure remains 100% readable in grayscale print.
-5. **Code-First Reproducibility**:
+5. **Pictograms over prose**:
+   - A diagram made only of labelled boxes reads as text. Pair each block with one harmonized pictogram and a 2–4 word label; keep icons off equations, caveats, and data charts.
+6. **Code-First Reproducibility**:
    - Keep editable source (TikZ, Mermaid, SVG, or plotting script) beside the rendered output (`04-analysis/figures/` or `06-outputs/`).
 
 ### 1.2. Mandatory render–inspect–repair gate
 
-Compile or export the actual TikZ, Mermaid, or SVG source with an available native renderer, then rasterize at ~300 dpi (or equivalent readable resolution). Open the resulting image with the runtime's image-viewing capability — compilation success alone does not verify layout. Check:
+For SVG figures, first run `python3 scripts/check-svg-layout.py <figure.svg>` and fix every error (overlapping or too-close blocks, text overflow, short or buried arrows). Then compile or export the actual TikZ, Mermaid, or SVG source with an available native renderer, and rasterize at ~300 dpi (or equivalent readable resolution). Open the resulting image with the runtime's image-viewing capability — compilation success alone does not verify layout. Check:
 
-1. **Zero overlaps / collisions** (nodes, text, wires, borders, margins).
+1. **Zero overlaps / collisions** (nodes, text, wires, borders, margins), and every arrow shows a visible stem.
 2. **High contrast & grayscale readability** (no text sinking into fill colors).
 3. **Exact content fidelity** (every label, arrow direction, number, and formula matches the source paper/code).
 
@@ -79,7 +82,7 @@ Read [references/slide-plan.md](references/slide-plan.md) and write `slide-plan.
 - **Assertion-Evidence**: Give each content slide a short, claim-bearing headline (6–12 words) paired with one primary visual focal point (diagram, chart, code/UI mockup, equation, or clean comparison). Target ≤ 35 words per slide; avoid bullet walls.
 - **Harvard CS Flipbook Motion (`sequence`)**: Never cram a multi-step pipeline, algorithm, or architecture onto one crowded slide. Split it into an anchored 3–8 slide sequence (`sequence: {"id": "...", "step": k, "total": N}`) where geometry stays fixed and **only one state changes per slide**.
 - **Flexible structure**: `toc` is optional (use a visual roadmap/agenda or enter Section 1 directly when clearer). Do **not** put slide/page numbers on slides.
-- Record a source-backed `visual` decision for every content/recap slide. Read [references/visual-assets.md](references/visual-assets.md) before using any external asset.
+- Record a source-backed `visual` decision for every content/recap slide, listing its pictograms in `visual.pictograms`. Read [references/visual-assets.md](references/visual-assets.md) before using any external asset.
 
 ### 2.3. Build and Style (No Binary Template)
 
@@ -91,7 +94,7 @@ Read [references/style-guide.md](references/style-guide.md) for the declarative 
 2. **HTML → PDF path** (Reveal.js or standalone print-ready HTML/CSS — **recommended when math-heavy decks need verified headless PDF export**):
    - Use `<section data-auto-animate>` with matching `data-id="..."` across sequence slides for smooth browser motion, KaTeX/MathJax for guaranteed exact LaTeX rendering, and `@page { size: 13.333in 7.5in; margin: 0; }` for crisp 16:9 PDF export.
 3. **External assets & provenance**:
-   - Cache only selected files beside the deck and record full provenance in `visual-ledger.json`. Sanitize untrusted SVGs with `scripts/sanitize-svg.py` and rasterize to PNG before inserting into PPTX.
+   - Find pinned candidates with `scripts/icon-url.py`, fetch the chosen file yourself (next mirror, then the next library, when one fails), and run `scripts/register-icon.py register` to sanitize, harmonize, render, and record it in `visual-ledger.json`. Check mixed icons together with `register-icon.py sheet`. Insert the PNG into PPTX; never insert raw SVG.
 
 ### 2.4. Verify and Deliver (Strict QA Gate)
 
@@ -101,13 +104,13 @@ For PPTX decks, run the deterministic toolchain:
 python3 scripts/inject-math.py <deck.pptx> [output.pptx]
 python3 scripts/inject-morph.py <output.pptx> <slide-plan.json>   # when sequences exist
 python3 scripts/check-deck.py <output.pptx> <slide-plan.json>
-python3 scripts/check-visual-plan.py <slide-plan.json> [visual-ledger.json] --require-visual
+python3 scripts/check-visual-plan.py <slide-plan.json> [visual-ledger.json] --require-visual --pictogram-review
 ```
 
-`check-deck.py` verifies OOXML integrity, plan alignment, shape bounds, **shape overlap/collision**, **WCAG text-vs-background contrast**, and **absence of stray slide numbers**.
+`check-deck.py` verifies OOXML integrity, plan alignment, shape bounds, **shape overlap/collision**, **minimum gaps between facing blocks**, **readable arrow length and edge-attached arrow ends**, **WCAG text-vs-background contrast**, and **absence of stray slide numbers**. For HTML decks, export each diagram as SVG and run `scripts/check-svg-layout.py` on it.
 
 Then **render every slide to PDF/PNG and visually inspect every page** with the runtime's image-viewing capability before delivering. Explicitly verify:
-- No colliding/sticking shapes, clipped labels, or broken arrows.
+- No colliding/sticking shapes, clipped labels, or broken arrows; no arrow reduced to a bare head between crowded blocks.
 - No low-contrast text sinking into its background (including grayscale check).
 - No factual, formula, or diagram-vs-source content errors.
 

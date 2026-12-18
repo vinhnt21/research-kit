@@ -130,5 +130,36 @@ class CheckVisualPlanTests(unittest.TestCase):
             self.assertEqual(1, len(output["warnings"]))
 
 
+class PictogramAndPinTests(unittest.TestCase):
+    def test_pictogram_review_is_opt_in_and_warning_only(self):
+        diagram = {"type": "diagram", "purpose": "Show the data path", "source": "source-ledger:2"}
+        plan = {"slides": [slide(dict(diagram))]}
+        self.assertEqual([], checker.check_visuals(plan, True, None, Path("."))["warnings"])
+        result = checker.check_visuals(plan, True, None, Path("."), pictogram_review=True)
+        self.assertTrue(result["ok"])
+        self.assertTrue(any("declares no pictogram" in w for w in result["warnings"]))
+        plan = {"slides": [slide(dict(diagram, pictograms=["dataset", "ai-model"]))]}
+        result = checker.check_visuals(plan, True, None, Path("."), pictogram_review=True)
+        self.assertEqual([], result["warnings"])
+
+    def test_pictograms_must_be_strings(self):
+        plan = {"slides": [slide({"type": "diagram", "purpose": "p", "source": "s", "pictograms": [""]})]}
+        result = checker.check_visuals(plan, True, None, Path("."))
+        self.assertFalse(result["ok"])
+        self.assertTrue(any("pictograms" in e for e in result["errors"]))
+
+    def test_npm_cdn_url_must_pin_release(self):
+        for url, pinned in (
+            ("https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/brain.svg", True),
+            ("https://unpkg.com/lucide-static@1.94.0/icons/brain.svg", True),
+            ("https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/brain.svg", False),
+            ("https://unpkg.com/iconoir/icons/regular/brain.svg", False),
+        ):
+            errors = []
+            ledger = {"assets": [{"asset_id": "x", "source_url": url, "slide_numbers": [1]}]}
+            checker.check_ledger(ledger, Path("."), {"x": {1}}, errors)
+            self.assertEqual(not pinned, any("must pin a numeric release" in e for e in errors), url)
+
+
 if __name__ == "__main__":
     unittest.main()
