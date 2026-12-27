@@ -6,6 +6,12 @@ gap, estimated text that overflows its block, arrows (line/polyline/path with
 marker-start/marker-end) whose final stem is too short to read or that end deep inside
 a block, wires crossing labels, and figures with many words but no pictogram.
 
+With --profile (paper, paper-wide, slide, blog) it also enforces the figure contract in
+references/figure-constraints.md: a pictogram in every labelled block, label and figure
+word budgets, readable text and icon size at the final printed or displayed width, and no
+icon credit drawn inside the figure. Mark a block that must stay iconless (equation, code,
+data value) with class="rkv-plain".
+
 Text width is estimated from font size, so treat a near-miss as a prompt to look
 closely at the render; this script supplements the render-inspect-repair gate and
 never replaces it. Icons count as pictograms when they are nested <svg>, <image>,
@@ -32,6 +38,22 @@ IDENTITY = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
 ICON_TAGS = {"svg", "image", "use"}
 SKIP_TAGS = {"defs", "marker", "clipPath", "mask", "pattern", "symbol", "title", "desc", "style", "metadata"}
 CHAR_WIDTH = 0.56
+# Final width in points, then minimum text and icon size in points, then the word budget.
+PROFILES = {
+    "paper": {"width": 252.0, "text": 7.0, "icon": 14.0, "words": 40},
+    "paper-wide": {"width": 516.0, "text": 7.0, "icon": 16.0, "words": 80},
+    "slide": {"width": 960.0, "text": 14.0, "icon": 32.0, "words": 35},
+    "blog": {"width": 570.0, "text": 9.0, "icon": 18.0, "words": 80},
+}
+UNIT_POINTS = {"pt": 1.0, "px": 0.75, "in": 72.0, "mm": 72 / 25.4, "cm": 72 / 2.54}
+BLOCK_WORDS = 10
+# Vietnamese writes one word as one to three spaced syllables.
+SYLLABLE_FACTOR = 1.5
+VIETNAMESE = re.compile(r"[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]", re.I)
+WORD = re.compile(r"[^\W\d_][\w'’-]*")
+ICON_CREDIT = re.compile(
+    r"\b(?:tabler|phosphor|lucide|iconoir|material symbols|bootstrap icons)\b"
+    r"|\bicons? ?(?::|by\b|from\b|credit)|\b(?:MIT|ISC|Apache(?:-| )2\.0) licen[sc]e", re.I)
 BOLD_FACTOR = 1.06
 WIDE_CHAR = re.compile(r"[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFF00-\uFF60]")
 
@@ -213,9 +235,11 @@ def collect(root: ET.Element) -> tuple[Layout, tuple[float, float, float, float]
                     points = _element_points(child, m)
                     bbox = box_of(points) if points else None
                 if bbox:
-                    layout.icons.append({"name": name, "box": bbox})
+                    painted = tag == "image" or any(style_value(e, "fill") or style_value(e, "stroke")
+                                                    for e in (*stack, *child.iter()))
+                    layout.icons.append({"name": name, "box": bbox, "painted": painted})
                 continue
-            if tag == "g":
+            if tag in {"g", "a"}:
                 visit(child, m, stack + [child])
                 continue
             stack_here = stack + [child]
@@ -241,7 +265,8 @@ def collect(root: ET.Element) -> tuple[Layout, tuple[float, float, float, float]
                     ry = num(child.get("r")) if tag == "circle" else num(child.get("ry"))
                     bbox = transformed_box(m, cx - rx, cy - ry, cx + rx, cy + ry)
                 if bbox[2] - bbox[0] > 0 and bbox[3] - bbox[1] > 0:
-                    layout.blocks.append({"name": name, "box": bbox})
+                    plain = any("rkv-plain" in (e.get("class") or "").split() for e in stack_here)
+                    layout.blocks.append({"name": name, "box": bbox, "plain": plain})
                 continue
             if tag == "text":
                 size = num(inherited(stack_here, "font-size", "16"), 16)
@@ -321,7 +346,77 @@ def segment_hits_box(p: tuple, q: tuple, b: tuple) -> bool:
     return True
 
 
-def check(root: ET.Element, *, min_gap: float | None, arrow_min: float | None, min_words: int) -> dict:
+def parse_width(value: str) -> float:
+    found = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*(pt|px|in|mm|cm)\s*", value)
+    if not found or float(found.group(1)) <= 0:
+        raise argparse.ArgumentTypeError("use a positive width with a unit, such as 89mm, 6.5in, or 760px")
+    return float(found.group(1)) * UNIT_POINTS[found.group(2)]
+
+
+def center_in(inner: tuple, outer: tuple) -> bool:
+    x, y = (inner[0] + inner[2]) / 2, (inner[1] + inner[3]) / 2
+    return outer[0] <= x <= outer[2] and outer[1] <= y <= outer[3]
+
+
+def check_contract(layout: Layout, blocks: list[dict], canvas_width: float, profile: str,
+                   final_width: float | None, chart: bool) -> tuple[list[str], list[str]]:
+    """Apply the pictogram, wording, and final-size rules of one output profile."""
+    limits = PROFILES[profile]
+    points = (final_width or limits["width"]) / canvas_width
+    errors: list[str] = []
+    warnings: list[str] = []
+    factor = SYLLABLE_FACTOR if any(VIETNAMESE.search(t["text"]) for t in layout.texts) else 1.0
+
+    small = [t for t in layout.texts if t["size"] * points < limits["text"] - 0.05]
+    if small:
+        worst = min(small, key=lambda t: t["size"])
+        errors.append(f"{len(small)} labels below {limits['text']:g} pt at final width; smallest is "
+                      f"{worst['text'][:30]!r} at {worst['size'] * points:.1f} pt")
+    for text in layout.texts:
+        if ICON_CREDIT.search(text["text"]):
+            errors.append(f"icon credit drawn in the figure: {text['text'][:50]!r}; keep it in the ledger")
+    total = sum(len(WORD.findall(t["text"])) for t in layout.texts)
+    if total > limits["words"] * factor:
+        errors.append(f"figure has {total} words, over the {profile} budget of {limits['words'] * factor:.0f}; "
+                      "shorten labels, move detail to the caption, or split the figure")
+
+    if chart:
+        return errors, warnings
+    leaves = [b for b in blocks if not any(o is not b and contains(b["box"], o["box"]) and area(o["box"]) < area(b["box"])
+                                           for o in blocks)]
+    for block in leaves:
+        labels = [t for t in layout.texts if center_in(t["box"], block["box"])]
+        words = sum(len(WORD.findall(t["text"])) for t in labels)
+        # Pills such as Yes/No sit on one text line and stay iconless.
+        height = block["box"][3] - block["box"][1]
+        if not words or block["plain"] or height < 2.2 * max(t["size"] for t in labels):
+            continue
+        if words > BLOCK_WORDS * factor:
+            errors.append(f"block {block['name']} holds {words} words (limit {BLOCK_WORDS * factor:.0f})")
+        if not any(center_in(i["box"], block["box"]) for i in layout.icons):
+            errors.append(f"block {block['name']} ({labels[0]['text'][:30]!r}) has no pictogram; add one or mark it rkv-plain")
+    if any(not icon["painted"] for icon in layout.icons):
+        warnings.append("an icon has no fill or stroke and renders solid black unless CSS paints it; "
+                        "keep the root attributes when nesting the sanitized SVG")
+    sizes = []
+    for icon in layout.icons:
+        box = icon["box"]
+        size = max(box[2] - box[0], box[3] - box[1])
+        sizes.append(size)
+        if size * points < limits["icon"] - 0.05:
+            errors.append(f"icon {icon['name']} is {size * points:.1f} pt at final width (minimum {limits['icon']:g})")
+        for text in layout.texts:
+            sx, sy = gap_between(box, text["box"])
+            if sx < -1 and sy < -1:
+                errors.append(f"icon {icon['name']} touches label {text['text'][:30]!r}")
+                break
+    if len({round(s / max(sizes) * 10) for s in sizes}) > 2:
+        warnings.append("icons use more than two sizes; use one size per level")
+    return errors, warnings
+
+
+def check(root: ET.Element, *, min_gap: float | None, arrow_min: float | None, min_words: int,
+          profile: str | None = None, final_width: float | None = None, chart: bool = False) -> dict:
     layout, canvas = collect(root)
     cw, ch = canvas[2], canvas[3]
     scale = max(cw, ch)
@@ -396,7 +491,11 @@ def check(root: ET.Element, *, min_gap: float | None, arrow_min: float | None, m
                     break
 
     words = sum(len(t["text"].split()) for t in layout.texts)
-    if not layout.icons and words >= min_words:
+    if profile:
+        extra_errors, extra_warnings = check_contract(layout, blocks, cw, profile, final_width, chart)
+        errors += extra_errors
+        warnings += extra_warnings
+    elif not layout.icons and words >= min_words:
         warnings.append(
             f"figure has {words} words and no pictogram; consider an icon, glyph, or chart in place of some text"
         )
@@ -415,8 +514,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--min-gap", type=float, help="Minimum gap between facing blocks in SVG units")
     parser.add_argument("--arrow-min", type=float, help="Minimum one-headed arrow length in SVG units")
     parser.add_argument("--min-words", type=int, default=15, help="Words that trigger the no-pictogram warning")
+    parser.add_argument("--profile", choices=sorted(PROFILES), help="Enforce the figure contract for this output")
+    parser.add_argument("--final-width", type=parse_width,
+                        help="Printed or displayed width when it differs from the profile, such as 89mm or 6.5in")
+    parser.add_argument("--chart", action="store_true", help="Data chart: skip the pictogram-per-block rules")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
+    if (args.final_width or args.chart) and not args.profile:
+        parser.error("--final-width and --chart need --profile")
     try:
         raw = args.svg.read_bytes()
         if FORBIDDEN.search(raw):
@@ -424,7 +529,8 @@ def main(argv: list[str] | None = None) -> int:
         root = ET.fromstring(raw)
         if local(root.tag) != "svg":
             raise ValueError("root element must be <svg>")
-        result = check(root, min_gap=args.min_gap, arrow_min=args.arrow_min, min_words=args.min_words)
+        result = check(root, min_gap=args.min_gap, arrow_min=args.arrow_min, min_words=args.min_words,
+                       profile=args.profile, final_width=args.final_width, chart=args.chart)
     except (OSError, ValueError, ET.ParseError) as exc:
         result = {"ok": False, "errors": [f"cannot check {args.svg}: {exc}"], "warnings": [], "stats": {}}
     if args.json:

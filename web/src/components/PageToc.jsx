@@ -39,7 +39,7 @@ export default function PageToc({ t, lang }) {
     close: lang === 'vi' ? 'Thu nhỏ' : 'Collapse',
     items: [
       { id: 'hero', label: lang === 'vi' ? 'Đầu trang' : 'Top', desc: lang === 'vi' ? 'Tổng quan & Giới thiệu' : 'Overview & Quick Start', icon: 'top' },
-      { id: 'lifecycle', label: lang === 'vi' ? 'Vòng đời nghiên cứu' : 'Research Lifecycle', desc: lang === 'vi' ? '6 giai đoạn & 4 module' : '6 Stages & 4 Modules', icon: 'lifecycle' },
+      { id: 'lifecycle', label: lang === 'vi' ? 'Vòng đời nghiên cứu' : 'Research Lifecycle', desc: lang === 'vi' ? '6 giai đoạn & 5 module' : '6 Stages & 5 Modules', icon: 'lifecycle' },
       { id: 'advantages', label: lang === 'vi' ? 'Tư duy tinh gọn' : 'Lean Mindset', desc: lang === 'vi' ? 'Trụ cột & So sánh context' : 'Pillars & Context Benchmark', icon: 'advantages' },
       { id: 'install', label: lang === 'vi' ? 'Cài đặt & Bắt đầu' : 'Installation', desc: lang === 'vi' ? 'File ZIP & Dòng lệnh CLI' : 'ZIP File & CLI Commands', icon: 'install' },
       { id: 'faq', label: lang === 'vi' ? 'Hỏi đáp thường gặp' : 'FAQ', desc: lang === 'vi' ? 'Giải đáp thắc mắc' : 'Common Questions', icon: 'faq' },

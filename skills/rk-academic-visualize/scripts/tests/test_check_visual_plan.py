@@ -142,6 +142,21 @@ class PictogramAndPinTests(unittest.TestCase):
         result = checker.check_visuals(plan, True, None, Path("."), pictogram_review=True)
         self.assertEqual([], result["warnings"])
 
+    def test_required_pictogram_fails_without_icon_or_reason(self):
+        diagram = {"type": "diagram", "purpose": "Show the data path", "source": "source-ledger:2"}
+        for extra, ok in (({}, False), ({"pictograms": ["dataset"]}, True),
+                          ({"pictogram_reason": "Every block is an equation"}, True)):
+            plan = {"slides": [slide(dict(diagram, **extra))]}
+            result = checker.check_visuals(plan, True, None, Path("."), require_pictogram=True)
+            self.assertEqual(ok, result["ok"], extra)
+
+    def test_credit_line_depends_on_license(self):
+        for license_name, needed in (("MIT", False), ("ISC", False), ("Apache-2.0", False), ("CC BY 4.0", True)):
+            errors = []
+            ledger = {"assets": [{"asset_id": "x", "license": license_name, "slide_numbers": [1]}]}
+            checker.check_ledger(ledger, Path("."), {"x": {1}}, errors)
+            self.assertEqual(needed, any("credit_line" in e for e in errors), license_name)
+
     def test_pictograms_must_be_strings(self):
         plan = {"slides": [slide({"type": "diagram", "purpose": "p", "source": "s", "pictograms": [""]})]}
         result = checker.check_visuals(plan, True, None, Path("."))

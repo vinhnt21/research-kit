@@ -11,6 +11,7 @@ import {
   Network,
   Brain,
   Presentation,
+  BookOpen,
   ArrowUpRight,
 } from 'lucide-react';
 
@@ -25,6 +26,7 @@ const iconMap = {
   network: Network,
   brain: Brain,
   presentation: Presentation,
+  bookOpen: BookOpen,
 };
 
 function DocsLink({ href, label }) {

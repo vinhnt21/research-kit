@@ -124,7 +124,7 @@ export default function App({ initialPath }) {
             {/* =================================================================
                 GIỚI THIỆU (Overview & Architecture)
                 - Hero: Định danh sản phẩm, 1-click install, quick stats
-                - Lifecycle: Vòng đời nghiên cứu 6 bước cốt lõi + 4 module mở rộng
+                - Lifecycle: Vòng đời nghiên cứu 6 bước cốt lõi + 5 module mở rộng
                ================================================================= */}
             <section id="intro">
               <Hero t={t} lang={lang} />

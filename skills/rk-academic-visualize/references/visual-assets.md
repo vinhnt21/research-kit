@@ -4,9 +4,9 @@ Choose a visual for the claim before looking for a file. Data calls for a chart 
 
 ## Pictograms make diagrams readable
 
-A diagram made only of labelled boxes reads as text. Give each block of a pipeline, architecture, or comparison a pictogram that names its role (dataset, model, GPU, researcher, trust boundary, result), then shorten the label to two to four words. The icon carries recognition; the label carries the exact term. Keep icons for distinguishing components, actions, and states; do not add them to equations, caveats, or data charts, and do not add one purely as ornament.
+A diagram made only of labelled boxes reads as text. Give each block of a pipeline, architecture, or comparison a pictogram that names its role (dataset, model, GPU, researcher, trust boundary, result), then shorten the label to two to four words. The icon carries recognition; the label carries the exact term. Icons distinguish components, actions, and states; do not add them to equations, caveats, or data charts, and do not add one purely as ornament. [figure-constraints.md](figure-constraints.md) §3 and §4 set the binding rules for icons and wording.
 
-Aim for one pictogram per block and the same size for every pictogram in a figure. Record the icons a slide uses in `visual.pictograms` (concept keys such as `["dataset", "ai-model"]`) or `visual.asset_ids`, so `check-visual-plan.py --pictogram-review` can find diagrams that are still only boxes of text.
+Use one pictogram per block and the same size for every pictogram at one level of a figure. Record the icons a slide uses in `visual.pictograms` (concept keys such as `["dataset", "ai-model"]`) or `visual.asset_ids`, so `check-visual-plan.py --require-pictogram` can reject diagrams that are still only boxes of text. A diagram whose blocks are all equations or code records a `visual.pictogram_reason` instead.
 
 ## Icon libraries
 
@@ -62,8 +62,9 @@ Scripts in this skill never call a network API. Release-pinned npm file paths ar
    ```
 
    The script sanitizes the raw file (rejecting active content, DTD/entities, unknown elements, event attributes, and external resources), harmonizes it, re-sanitizes the result, renders a PNG with the first available local renderer (`rsvg-convert`, `resvg`, `inkscape`, `magick`, `cairosvg`, or headless Chrome/Chromium), and writes the ledger entry with hashes. Use `--figure "Figure 2"` instead of `--slides` for a paper figure. Exit code 2 means the PNG was not rendered; render the sanitized SVG with another available tool, or mark the asset unverified and use a native shape. A sandboxed runtime may block headless Chrome; report that rather than inserting raw SVG.
-5. Inline the sanitized SVG in an SVG or HTML figure, or insert the PNG with `python-pptx`. Retain raw, sanitized, and rendered files for audit; cache only files actually selected.
-6. Add the actual credit to the slide, the figure caption, or a legible credits slide according to the item's terms. NIH BioArt requires it directly below the image. Verify placement in the exported PDF. Speaker notes may carry the full source and caveat but cannot be the sole visible credit. Lucide's license comment is dropped by sanitizing, so the ledger's `license` and `credit_line` carry it.
+5. Inline the sanitized SVG in an SVG or HTML figure, or insert the PNG with `python-pptx`. When nesting it, keep the root `viewBox`, `fill`, `stroke`, and `stroke-width` attributes; without them a line icon renders as a solid black shape. Retain raw, sanitized, and rendered files for audit; cache only files actually selected.
+6. Show no credit for the six pinned libraries: not in the figure, its caption, the slide, or a credits slide. Their MIT, ISC, and Apache-2.0 terms ask that the license notice stay with copies of the files, so keep the ledger, or a comment in the figure source, beside the assets. When the raw or sanitized icon files themselves are redistributed, include the library's license file in that folder.
+7. A specialist asset under another license follows its own terms. CC BY needs a visible credit, and NIH BioArt requires it directly below the image. Record that text in `credit_line` and verify it in the exported PDF. Prefer a pinned icon when it shows the object well enough.
 
 To raise a pinned version, edit only `icon-sources.json`, fetch one icon per changed style from each mirror, and update its `verified` date.
 
@@ -83,7 +84,7 @@ Save `visual-ledger.json` beside the deck when external assets are used. The lin
       "license_url": "https://cdn.jsdelivr.net/npm/@tabler/icons@<version>/LICENSE",
       "version_or_accessed": "@tabler/icons@<version>",
       "changes": "recolored to #123B70; stroke width normalized to 1.5 on a 24-unit grid",
-      "credit_line": "Shield icon: Tabler Icons, MIT",
+      "visible_credit": false,
       "local_path": "assets/raw/shield.svg",
       "sha256": "64 lowercase hexadecimal characters",
       "format": "svg",
@@ -96,6 +97,6 @@ Save `visual-ledger.json` beside the deck when external assets are used. The lin
 }
 ```
 
-The example is a shape guide, not a downloadable asset record; replace placeholders with the fetched version and measured hashes. Add `provider`, `prompt_or_reference`, `generated_at`, and `destination_policy` for an AI conceptual image. If an asset is omitted after review, remove its `asset_id` from the slide plan and do not imply it appeared in the deck.
+`credit_line` is required for any license other than MIT, ISC, or Apache-2.0. The example is a shape guide, not a downloadable asset record; replace placeholders with the fetched version and measured hashes. Add `provider`, `prompt_or_reference`, `generated_at`, and `destination_policy` for an AI conceptual image. If an asset is omitted after review, remove its `asset_id` from the slide plan and do not imply it appeared in the deck.
 
-Run `python3 scripts/check-visual-plan.py <slide-plan.json> [visual-ledger.json] --require-visual --pictogram-review` on a new deck. The linter checks plan and provenance fields, requires npm CDN URLs to pin a numeric release, and warns when a diagram declares no pictogram; it cannot determine whether the graphic communicates the science. Render and inspect the final PDF for that judgment, including grayscale and credit visibility. Older plans can run without `--require-visual`.
+Run `python3 scripts/check-visual-plan.py <slide-plan.json> [visual-ledger.json] --require-visual --require-pictogram` on a new deck. The linter checks plan and provenance fields, requires npm CDN URLs to pin a numeric release, and fails when a diagram declares neither a pictogram nor a reason; it cannot determine whether the graphic communicates the science. Render and inspect the final PDF for that judgment, including grayscale and any credit a specialist asset requires. Older plans can run without `--require-visual`.

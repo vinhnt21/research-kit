@@ -63,12 +63,12 @@ For pipelines, algorithms, system architectures, memory/data flows, and multi-st
 - **One icon language per deck:** all `line`, or all `accent` (duotone, filled, or line icons on a tinted badge). Equal icon size within a figure (typically 0.45–0.7 in on slides, 24–48 px in a 1920 px figure).
 - **Color by role, not by library:** icons take the palette primary; semantic states (bottleneck, verified) use the two accent colors plus a distinct shape or label.
 - **Icon rows replace bullets:** three to five short parallel points read better as an icon row (icon + 2–5 word phrase each) than as a bullet list.
-- **No decorative icons** on equations, caveats, data charts, or titles.
+- **Required, and never decorative:** see [figure-constraints.md](figure-constraints.md) §3. No icons on equations, caveats, data charts, or titles.
 
 ## 5. Composition patterns (choose by content, not a rigid template)
 
 Vary composition naturally across a deck so consecutive slides never feel monotonous:
-- **Hero / Section opener:** Full-canvas short title (or 1 bold word/question) with generous whitespace.
+- **Hero / Section opener:** Full-canvas short title (or one bold claim) with generous whitespace.
 - **Visual roadmap (optional alternative to stiff TOC):** A 3–5 step horizontal strip or timeline showing the talk arc.
 - **Anchored pipeline / flipbook sequence (`k/N`):** 3–8 consecutive slides stepping through a workflow, architecture, or derivation.
 - **Full-width figure / chart:** Spine-free matplotlib/vector chart (no top/right spines, direct bar/line labels, readable axis titles) with one crisp assertion headline.
@@ -91,4 +91,4 @@ Before delivering any deck, run the automated checks (`check-deck.py`, `check-vi
 
 1. **Zero overlaps or collisions:** No shapes sticking together or crowding below the spacing tokens, no arrow reduced to a bare head, no text overflowing boxes, no arrows crossing labels or headers, no clipped edges.
 2. **Zero sunken/low-contrast text ("chữ chìm màu nền"):** Every label, badge, axis tick, and equation stands out clearly against its background in both full color and grayscale.
-3. **Zero content errors:** Every number, citation, formula, arrow direction, and diagram stage matches the tagged source ledger; no stray slide numbers; external asset credits survive PDF export.
+3. **Zero content errors:** Every number, citation, formula, arrow direction, and diagram stage matches the tagged source ledger; no stray slide numbers; no icon credit is shown for the pinned libraries, and a credit required by a specialist asset survives PDF export.

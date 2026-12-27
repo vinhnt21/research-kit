@@ -245,7 +245,6 @@ def register(args: argparse.Namespace) -> int:
         if renderer:
             derivatives.append({"role": "rendered", "local_path": _relative(png_path, base),
                                 "sha256": sha256(png_path), "renderer": renderer})
-        title = record["name"].replace("-", " ").replace("_", " ")
         entry = {
             "asset_id": asset_id,
             "source_url": source_url,
@@ -254,7 +253,7 @@ def register(args: argparse.Namespace) -> int:
             "license_url": record["license_url"],
             "version_or_accessed": f"{record['package']}@{record['version']}",
             "changes": "; ".join(changes) or "none",
-            "credit_line": f"{title.capitalize()} icon: {record['creator']}, {record['license']}",
+            "visible_credit": False,
             "local_path": _relative(raw_path, base),
             "sha256": sha256(raw_path),
             "format": "svg",

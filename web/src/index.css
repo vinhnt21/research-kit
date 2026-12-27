@@ -1408,8 +1408,17 @@ a {
 
 .lifecycle-domains {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 12px;
+}
+
+/* Five modules: three on the first row, two on the second. */
+.lifecycle-domains > li {
+  grid-column: span 2;
+}
+
+.lifecycle-domains > li:nth-child(n + 4) {
+  grid-column: span 3;
 }
 
 .lifecycle-domain {
@@ -3592,6 +3601,15 @@ a {
 
   .lifecycle-domains {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lifecycle-domains > li,
+  .lifecycle-domains > li:nth-child(n + 4) {
+    grid-column: auto;
+  }
+
+  .lifecycle-domains > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .lifecycle-card {

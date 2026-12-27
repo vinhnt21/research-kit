@@ -16,7 +16,7 @@ export const content = {
       close: 'Close',
       items: [
         { id: 'hero', label: 'Top', desc: 'Hero & Quick Start', icon: 'top' },
-        { id: 'lifecycle', label: 'Research Lifecycle', desc: '6 Stages & 4 Modules', icon: 'lifecycle' },
+        { id: 'lifecycle', label: 'Research Lifecycle', desc: '6 Stages & 5 Modules', icon: 'lifecycle' },
         { id: 'advantages', label: 'Lean Mindset', desc: 'Pillars & Context Footprint', icon: 'advantages' },
         { id: 'install', label: 'Installation', desc: 'ZIP File & CLI Hub', icon: 'install' },
         { id: 'faq', label: 'FAQ', desc: 'Common Questions', icon: 'faq' },
@@ -40,10 +40,10 @@ export const content = {
         'A direct comparison of how humans and agents work when skill choices multiply—and what changes when the workflow is organized around research.',
       figure: {
         src: '/figures/human-agent-pipeline-en.svg',
-        alt: 'Comparison of two collaborative research pipelines: Pipeline 1 (a large free skill collection, over 150 skills, makes the agent pick the wrong skill and produces results that are hard to check) vs Pipeline 2 (Research Kit with 10 stage-based skills keeps execution inside the current stage and makes review faster).',
+        alt: 'Comparison of two collaborative research pipelines: Pipeline 1 (a large free skill collection, over 150 skills, makes the agent pick the wrong skill and produces results that are hard to check) vs Pipeline 2 (Research Kit with 11 stage-based skills keeps execution inside the current stage and makes review faster).',
         label: 'Figure 01',
         caption:
-          'Large free skill collections (over 150 skills) stall at skill selection and overload verification. Research Kit splits 10 skills by research stage, so the agent stays in scope and the researcher can check the result and decide quickly.',
+          'Large free skill collections (over 150 skills) stall at skill selection and overload verification. Research Kit splits 11 skills by research stage, so the agent stays in scope and the researcher can check the result and decide quickly.',
       },
       explanation:
         'The problem is not that the agent lacks capability. The problem is the number of routing decisions placed between the researcher and the core task. With too many skills, the agent struggles to choose a path and the researcher struggles to understand what the system is doing. Research Kit reduces the number of paths, gives the agent bounded support tasks, and keeps research questions, methods, evidence checks, and conclusions under human control.',
@@ -122,6 +122,11 @@ export const content = {
       devlogLabel: 'Development log',
       entries: [
         {
+          date: '2026-12-27',
+          problem: 'Drafts opened with rhetorical questions, figures held too many words and too few icons, and no skill explained a finished paper to new readers.',
+          fix: 'rk-write states the point directly and checks for questions. rk-academic-visualize sets icon, word, and size limits for papers, slides, and blogs. The new rk-explain builds one HTML page per paper, with a contents button fixed in the corner.',
+        },
+        {
           date: '2026-10-20',
           problem: 'Source-grounded slides suffered from text overload, while decorative icons failed to explain scientific claims.',
           fix: 'rk-academic-visualize v2.4.0 elevates slide visualization: every new content slide records a source-grounded visual decision (prioritizing empirical charts and code-generated diagrams; accepting concise text-only slides). Adds per-asset license/credit tracking, text-density plan linting, and safe SVG-to-PNG sanitization.',
@@ -149,8 +154,8 @@ export const content = {
       badgeShort: 'Open Source',
       title: 'A Lean Research Workflow for AI Agents',
       subtitle:
-        'Research Kit organizes AI-assisted research into 6 core stages and 4 domain modules. The workflow verifies sources to keep fabricated references out of the literature record, supports research-question and method development, and guides data processing from raw inputs to reported results. Scientific decisions remain with researchers.',
-      installLabel: 'Install the 10 skills with one command:',
+        'Research Kit organizes AI-assisted research into 6 core stages and 5 modules. The workflow verifies sources to keep fabricated references out of the literature record, supports research-question and method development, and guides data processing from raw inputs to reported results. Scientific decisions remain with researchers.',
+      installLabel: 'Install the 11 skills with one command:',
       copied: 'Copied!',
       copyBtn: 'Copy',
       starCallout:
@@ -162,7 +167,7 @@ export const content = {
       supportedAgents: 'Supported agent environments:',
       stats: [
         { label: 'Context Footprint', value: '<0.50%', sub: '<1,000 persistent tokens' },
-        { label: 'Core Workflow', value: '6 Stages', sub: '+ 4 domain modules' },
+        { label: 'Core Workflow', value: '6 Stages', sub: '+ 5 modules' },
         { label: 'Toolchain Architecture', value: 'Auditable SOPs', sub: 'Focused standalone CLI tools' },
         { label: 'License', value: 'Apache-2.0', sub: 'Free and open source' },
       ],
@@ -173,6 +178,17 @@ export const content = {
       subtitle:
         'Reverse-chronological record of mathematical toolchains, architectural milestones, and protocol refinements.',
       items: [
+        {
+          date: '2026.12.27',
+          badge: 'Paper Explainer',
+          badgeType: 'feature',
+          id: 'paper-explainer',
+          title: 'A page that explains one paper, direct prose & a figure contract',
+          description:
+            'New skill rk-explain turns one paper into a detailed, self-contained HTML page with worked examples, interactive labs, icon-led figures, and a contents list that opens from a fixed corner button. rk-write v3.0.0 adopts direct declarative prose with an automated style check. rk-academic-visualize v3.2.0 adds a figure contract for papers, slides, and blogs: an icon in every named block, word and size limits per output, and no visible credit for the pinned open icon libraries.',
+          link: 'https://github.com/vinhnt21/research-kit/blob/main/skills/rk-explain/SKILL.md',
+          linkText: 'View rk-explain',
+        },
         {
           date: '2026.12.18',
           badge: 'Icon-Led Visuals v3.1.0',
@@ -291,13 +307,13 @@ export const content = {
         'Build the method frame together, then carry verified sources through a frozen protocol, a clean rerun, the manuscript, and a finished package. Step-by-step detail lives in the docs.',
       docsLink: 'Details in the docs',
       figureLabel: 'Figure 01',
-      figureTitle: '6-Stage Core Lifecycle & 4 Pluggable Domain Extensions',
+      figureTitle: '6-Stage Core Lifecycle & 5 Pluggable Extensions',
       figureCaption:
-        'Structured flow from literature survey to final reporting with empirical quality gates and four pluggable specialist modules.',
+        'Structured flow from literature survey to final reporting with empirical quality gates and five pluggable modules.',
       coreTitle: '6 Core Workflow Stages',
       coreSubtitle:
         'Source verification, research-method design, data processing, writing, and reporting in one sequential workflow:',
-      domainTitle: '4 Domain Modules',
+      domainTitle: '5 Extension Modules',
       domainSubtitle: 'Additional guidance for computational research and academic presentation:',
       skills: [
         {
@@ -346,7 +362,7 @@ export const content = {
           stage: '05',
           short: 'Manuscript',
           name: 'Structured Manuscript Drafting',
-          duty: 'Academic paper authoring, one core idea per paragraph, formal rebuttal and reviewer response.',
+          duty: 'Direct declarative prose, one core idea per paragraph, an automated style check, formal rebuttal and reviewer response.',
           gate: 'Claim–evidence alignment review before submission.',
           files: 'references/claim-evidence.md, section-roles.md, paragraph-flow.md',
         },
@@ -387,8 +403,15 @@ export const content = {
           id: 'rk-academic-visualize',
           iconKey: 'presentation',
           domain: 'Scientific Visualization & Slides',
-          duty: 'Scientific figures with verified layout, plus source-grounded slides with explicit visual decisions and per-asset provenance.',
+          duty: 'Icon-led figures for papers, slides, and blogs with limits on words, icons, and size, plus source-grounded slide decks.',
           gate: 'Render and inspect figures against five visual checks, or report unverified. Check new slide visual decisions and selected asset provenance; keep claims grounded in the paper.',
+        },
+        {
+          id: 'rk-explain',
+          iconKey: 'bookOpen',
+          domain: 'Paper Explainer Page',
+          duty: 'One paper as a self-contained HTML page with worked examples, labs, icon-led figures, and exercises.',
+          gate: 'Every number and formula is traced to the paper; the page passes its check and a browser look.',
         },
       ],
     },
@@ -404,7 +427,7 @@ export const content = {
           points: [
             {
               fear: 'Not running out of context mid-task',
-              fix: 'Ten skills stay under 0.50% of the window, leaving the rest for the paper and the data.',
+              fix: 'Eleven skills stay under 0.50% of the window, leaving the rest for the paper and the data.',
             },
             {
               fear: 'Not drowning the agent in tool choice',
@@ -492,7 +515,7 @@ export const content = {
       kitTokens: '<1,000 Tokens',
       kitPercent: '<0.50% of 200k Window',
       kitDesc:
-        'A focused collection of 10 skills: 6 sequential research stages and 4 domain modules, designed as transparent Markdown SOPs with deterministic, standalone verification utilities.',
+        'A focused collection of 11 skills: 6 sequential research stages and 5 modules, designed as transparent Markdown SOPs with deterministic, standalone verification utilities.',
       savingsHeadline:
         'The measured persistent-footprint difference is greater than 13,000 tokens.',
     },
@@ -512,7 +535,7 @@ export const content = {
           criteria: 'Skill Count',
           comp1: '163 skills in one large free collection',
           comp2: '16 skills',
-          kit: '10 skills: 6 core stages + 4 domain modules',
+          kit: '11 skills: 6 core stages + 5 modules',
           highlight: true,
         },
         {
@@ -644,8 +667,8 @@ export const content = {
           a: 'No. Research Kit defines standard operating procedures for bounded tasks such as literature review, data-check workflows, and manuscript structure. Researchers define hypotheses, interpret results, verify evidence, and retain responsibility for scientific claims.',
         },
         {
-          q: 'Why does Research Kit contain 10 skills?',
-          a: 'The scope follows the research lifecycle: 6 skills cover the core sequence from survey to reporting, and 4 modules cover selected domains. This boundary keeps persistent instructions small and routing tied to the current research stage.',
+          q: 'Why does Research Kit contain 11 skills?',
+          a: 'The scope follows the research lifecycle: 6 skills cover the core sequence from survey to reporting, and 5 modules cover selected domains, figures, and paper explainers. This boundary keeps persistent instructions small and routing tied to the current research stage.',
         },
         {
           q: 'Is Research Kit completely free and open source?',
@@ -657,11 +680,11 @@ export const content = {
         },
         {
           q: 'How much persistent context does Research Kit use?',
-          a: 'The 10 skill descriptions occupy fewer than 1,000 tokens, or less than 0.50% of a 200k context window. Actual token usage still depends on the active task, loaded references, and agent environment.',
+          a: 'The 11 skill descriptions occupy fewer than 1,000 tokens, or less than 0.50% of a 200k context window. Actual token usage still depends on the active task, loaded references, and agent environment.',
         },
         {
           q: 'Which research fields can use the core workflow?',
-          a: 'The 6 core skills—rk-survey, rk-idea, rk-method, rk-data, rk-write, and rk-report—describe a general empirical workflow that can be adapted across disciplines. The 4 domain modules are optional extensions.',
+          a: 'The 6 core skills—rk-survey, rk-idea, rk-method, rk-data, rk-write, and rk-report—describe a general empirical workflow that can be adapted across disciplines. The 5 modules are optional extensions.',
         },
         {
           q: 'How are installed skills invoked?',
@@ -711,7 +734,7 @@ export const content = {
       close: 'Đóng',
       items: [
         { id: 'hero', label: 'Đầu trang', desc: 'Tổng quan & Giới thiệu', icon: 'top' },
-        { id: 'lifecycle', label: 'Vòng đời nghiên cứu', desc: '6 giai đoạn & 4 module', icon: 'lifecycle' },
+        { id: 'lifecycle', label: 'Vòng đời nghiên cứu', desc: '6 giai đoạn & 5 module', icon: 'lifecycle' },
         { id: 'advantages', label: 'Tư duy tinh gọn', desc: 'Trụ cột & So sánh context', icon: 'advantages' },
         { id: 'install', label: 'Cài đặt & Bắt đầu', desc: 'File ZIP & Dòng lệnh CLI', icon: 'install' },
         { id: 'faq', label: 'Hỏi đáp thường gặp', desc: 'Giải đáp thắc mắc', icon: 'faq' },
@@ -735,10 +758,10 @@ export const content = {
         'Hình dưới đặt hai cách làm cạnh nhau: bộ skill miễn phí rất lớn, và Research Kit xếp theo từng giai đoạn nghiên cứu.',
       figure: {
         src: '/figures/human-agent-pipeline-vi.svg',
-        alt: 'So sánh hai cách làm việc: bên trên là bộ skill miễn phí với hơn 150 skill, agent dễ chọn nhầm và kết quả khó kiểm; bên dưới là Research Kit với 10 skill theo giai đoạn, agent làm đúng việc và nhà nghiên cứu kiểm tra nhanh hơn.',
+        alt: 'So sánh hai cách làm việc: bên trên là bộ skill miễn phí với hơn 150 skill, agent dễ chọn nhầm và kết quả khó kiểm; bên dưới là Research Kit với 11 skill theo giai đoạn, agent làm đúng việc và nhà nghiên cứu kiểm tra nhanh hơn.',
         label: 'Hình 01',
         caption:
-          'Bộ skill miễn phí có hơn 150 mục nên khó chọn đúng và khó kiểm lại kết quả. Research Kit chỉ có 10 skill, xếp theo giai đoạn nghiên cứu, nên agent làm đúng việc đang cần và nhà nghiên cứu quyết định nhanh hơn.',
+          'Bộ skill miễn phí có hơn 150 mục nên khó chọn đúng và khó kiểm lại kết quả. Research Kit chỉ có 11 skill, xếp theo giai đoạn nghiên cứu, nên agent làm đúng việc đang cần và nhà nghiên cứu quyết định nhanh hơn.',
       },
       explanation:
         'Agent không thiếu khả năng. Vấn đề là có quá nhiều lựa chọn đứng giữa nhà nghiên cứu và việc cần làm. Skill càng nhiều, agent càng dễ chọn nhầm, còn người càng khó biết hệ thống đang làm gì. Research Kit bớt các lựa chọn đó, chỉ giao cho agent những việc hỗ trợ có giới hạn rõ, và để nhà nghiên cứu giữ câu hỏi, phương pháp, phần kiểm chứng và kết luận.',
@@ -817,6 +840,11 @@ export const content = {
       devlogLabel: 'Nhật ký cải tiến',
       entries: [
         {
+          date: '2026-12-27',
+          problem: 'Bản thảo hay mở bằng câu hỏi tu từ, hình nhiều chữ mà ít icon, và chưa có skill nào giải thích một bài báo đã xong cho người mới đọc.',
+          fix: 'rk-write nêu thẳng ý chính và tự kiểm câu hỏi. rk-academic-visualize đặt giới hạn về icon, số chữ và cỡ chữ cho bài báo, slide, blog. Skill mới rk-explain dựng một trang HTML cho mỗi bài báo, có nút mục lục cố định ở góc.',
+        },
+        {
           date: '2026-10-20',
           problem: 'Slide thuyết trình bám sát bài báo nhưng vẫn bị quá tải chữ, hoặc lạm dụng icon trang trí vô nghĩa.',
           fix: 'rk-academic-visualize v2.4.0 nâng cấp khả năng trực quan hóa: mỗi slide nội dung đều có quyết định visual bám sát luận điểm (ưu tiên chart số liệu và diagram quy trình; chấp nhận slide thuần chữ khi cần diễn giải cô đọng). Bổ sung sổ theo dõi bản quyền/credit từng asset, linter rà soát mật độ chữ và công cụ làm sạch SVG sang PNG an toàn.',
@@ -844,8 +872,8 @@ export const content = {
       badgeShort: 'Mã nguồn mở',
       title: 'Quy Trình Nghiên Cứu Tinh Gọn Cho AI Agent',
       subtitle:
-        'Research Kit tổ chức nghiên cứu có AI hỗ trợ thành 6 giai đoạn cốt lõi và 4 module chuyên ngành. Quy trình kiểm tra nguồn để ngăn tài liệu bịa đặt lọt vào khảo sát, hỗ trợ xây dựng câu hỏi và phương pháp nghiên cứu, đồng thời hướng dẫn xử lý dữ liệu từ dữ liệu thô đến kết quả báo cáo. Các quyết định khoa học vẫn thuộc về nhà nghiên cứu.',
-      installLabel: 'Cài đặt 10 skill bằng một lệnh:',
+        'Research Kit tổ chức nghiên cứu có AI hỗ trợ thành 6 giai đoạn cốt lõi và 5 module mở rộng. Quy trình kiểm tra nguồn để ngăn tài liệu bịa đặt lọt vào khảo sát, hỗ trợ xây dựng câu hỏi và phương pháp nghiên cứu, đồng thời hướng dẫn xử lý dữ liệu từ dữ liệu thô đến kết quả báo cáo. Các quyết định khoa học vẫn thuộc về nhà nghiên cứu.',
+      installLabel: 'Cài đặt 11 skill bằng một lệnh:',
       copied: 'Đã sao chép!',
       copyBtn: 'Sao chép',
       starCallout:
@@ -857,7 +885,7 @@ export const content = {
       supportedAgents: 'Các môi trường agent được hỗ trợ:',
       stats: [
         { label: 'Chiếm Dụng Context', value: '<0,50%', sub: '<1.000 token luôn được nạp' },
-        { label: 'Quy Trình Cốt Lõi', value: '6 Giai Đoạn', sub: '+ 4 module chuyên ngành' },
+        { label: 'Quy Trình Cốt Lõi', value: '6 Giai Đoạn', sub: '+ 5 module mở rộng' },
         { label: 'Kiến Trúc Công Cụ', value: 'Quy Trình Chuẩn SOP', sub: 'Công cụ CLI độc lập, minh bạch' },
         { label: 'Giấy Phép', value: 'Apache-2.0', sub: 'Miễn phí và mã nguồn mở' },
       ],
@@ -868,6 +896,17 @@ export const content = {
       subtitle:
         'Ghi chép tuần tự theo thời gian về những bước nâng cấp công cụ toán học, kiểm tra slide và chuẩn hóa quy trình học thuật.',
       items: [
+        {
+          date: '2026.12.27',
+          badge: 'Giải Thích Bài Báo',
+          badgeType: 'feature',
+          id: 'paper-explainer',
+          title: 'Trang giải thích bài báo, lối viết trực tiếp & ràng buộc hình',
+          description:
+            'Skill mới rk-explain biến một bài báo thành một trang HTML chi tiết, mở được offline, có ví dụ tính tay, phần tương tác, hình có icon và mục lục mở từ một nút cố định ở góc. rk-write v3.0.0 dùng câu khẳng định trực tiếp, kèm công cụ kiểm tra lối viết. rk-academic-visualize v3.2.0 có thêm bộ ràng buộc hình cho bài báo, slide và blog: khối có tên đều có icon, giới hạn số chữ và cỡ chữ theo nơi dùng, không ghi nguồn các bộ icon mở đã pin lên hình.',
+          link: 'https://github.com/vinhnt21/research-kit/blob/main/skills/rk-explain/SKILL.md',
+          linkText: 'Xem rk-explain',
+        },
         {
           date: '2026.12.18',
           badge: 'Visual Icon v3.1.0',
@@ -986,13 +1025,13 @@ export const content = {
         'Cùng xây dựng khung phương pháp, rồi đi hết kiểm nguồn, khóa giao thức, chạy lại dữ liệu, soạn bản thảo và đóng gói bài báo. Chi tiết từng bước nằm trong tài liệu.',
       docsLink: 'Chi tiết trong tài liệu',
       figureLabel: 'Hình 01',
-      figureTitle: 'Quy trình thực thi 6 giai đoạn cốt lõi & 4 module mở rộng',
+      figureTitle: 'Quy trình thực thi 6 giai đoạn cốt lõi & 5 module mở rộng',
       figureCaption:
-        'Luồng tuần tự từ khảo sát tài liệu đến báo cáo kết quả kèm tiêu chuẩn kiểm chứng và 4 module chuyên sâu.',
+        'Luồng tuần tự từ khảo sát tài liệu đến báo cáo kết quả kèm tiêu chuẩn kiểm chứng và 5 module mở rộng.',
       coreTitle: '6 Giai Đoạn Cốt Lõi',
       coreSubtitle:
         'Thẩm định nguồn, xây dựng phương pháp, xử lý dữ liệu, viết bài và báo cáo trong một quy trình tuần tự:',
-      domainTitle: '4 Module Chuyên Ngành',
+      domainTitle: '5 Module Mở Rộng',
       domainSubtitle: 'Hướng dẫn bổ sung cho nghiên cứu tính toán và trình bày học thuật:',
       skills: [
         {
@@ -1082,8 +1121,15 @@ export const content = {
           id: 'rk-academic-visualize',
           iconKey: 'presentation',
           domain: 'Trực Quan Hóa & Slide Học Thuật',
-          duty: 'Vẽ hình khoa học có bố cục đã kiểm tra; làm slide bám nguồn với quyết định visual rõ và nguồn gốc theo từng asset.',
+          duty: 'Vẽ hình có icon cho bài báo, slide và blog, có giới hạn số chữ, icon và cỡ chữ; làm slide bám nguồn.',
           gate: 'Render và xem hình theo năm tiêu chí, hoặc ghi rõ chưa xác minh. Kiểm tra quyết định visual và nguồn gốc asset của slide mới; giữ luận điểm bám bài báo.',
+        },
+        {
+          id: 'rk-explain',
+          iconKey: 'bookOpen',
+          domain: 'Trang Giải Thích Bài Báo',
+          duty: 'Biến một bài báo thành một trang HTML mở được offline, có ví dụ tính tay, phần tương tác, hình có icon và bài tập.',
+          gate: 'Mọi con số và công thức truy được về bài báo; trang qua bộ kiểm tra và đã xem trên trình duyệt.',
         },
       ],
     },
@@ -1099,7 +1145,7 @@ export const content = {
           points: [
             {
               fear: 'Không hết context giữa chừng',
-              fix: 'Mười skill chiếm dưới 0,50% cửa sổ, phần còn lại dành cho bài và số liệu.',
+              fix: 'Mười một skill chiếm dưới 0,50% cửa sổ, phần còn lại dành cho bài và số liệu.',
             },
             {
               fear: 'Không để agent lạc trong ma trận công cụ',
@@ -1187,7 +1233,7 @@ export const content = {
       kitTokens: '<1.000 Tokens',
       kitPercent: '<0,50% của Cửa sổ 200k',
       kitDesc:
-        'Một bộ công cụ tập trung gồm 10 skill: 6 giai đoạn nghiên cứu tuần tự và 4 module chuyên ngành, thiết kế dưới dạng SOP chuẩn bằng Markdown kèm công cụ kiểm tra độc lập.',
+        'Một bộ công cụ tập trung gồm 11 skill: 6 giai đoạn nghiên cứu tuần tự và 5 module mở rộng, thiết kế dưới dạng SOP chuẩn bằng Markdown kèm công cụ kiểm tra độc lập.',
       savingsHeadline: 'Phần luôn được nạp chênh nhau hơn 13.000 token.',
     },
     comparison: {
@@ -1206,7 +1252,7 @@ export const content = {
           criteria: 'Số lượng Skill',
           comp1: '163 skill trong danh mục phạm vi rộng',
           comp2: '16 skill',
-          kit: '10 skill: 6 giai đoạn cốt lõi + 4 module chuyên ngành',
+          kit: '11 skill: 6 giai đoạn cốt lõi + 5 module mở rộng',
           highlight: true,
         },
         {
@@ -1339,8 +1385,8 @@ export const content = {
           a: 'Không. Research Kit định nghĩa quy trình thao tác chuẩn cho các tác vụ có ranh giới như khảo sát tài liệu, kiểm tra dữ liệu và tổ chức bản thảo. Nhà nghiên cứu xác lập giả thuyết, diễn giải kết quả, kiểm chứng bằng chứng và chịu trách nhiệm về các luận điểm khoa học.',
         },
         {
-          q: 'Vì sao Research Kit gồm 10 skill?',
-          a: 'Phạm vi được tổ chức theo vòng đời nghiên cứu: 6 skill bao quát chuỗi cốt lõi từ khảo sát đến báo cáo, còn 4 module dành cho một số chuyên ngành. Ranh giới này giữ phần hướng dẫn luôn được nạp ở mức nhỏ và chọn skill theo giai đoạn đang làm.',
+          q: 'Vì sao Research Kit gồm 11 skill?',
+          a: 'Phạm vi được tổ chức theo vòng đời nghiên cứu: 6 skill bao quát chuỗi cốt lõi từ khảo sát đến báo cáo, còn 5 module dành cho một số chuyên ngành, hình minh họa và trang giải thích bài báo. Ranh giới này giữ phần hướng dẫn luôn được nạp ở mức nhỏ và chọn skill theo giai đoạn đang làm.',
         },
         {
           q: 'Research Kit có hoàn toàn miễn phí và mã nguồn mở không?',
@@ -1352,11 +1398,11 @@ export const content = {
         },
         {
           q: 'Research Kit nạp sẵn bao nhiêu context?',
-          a: 'Mô tả của 10 skill chiếm dưới 1.000 token, tương đương dưới 0,50% cửa sổ context 200k. Mức sử dụng token thực tế còn phụ thuộc vào tác vụ, tài liệu tham chiếu được nạp và môi trường agent.',
+          a: 'Mô tả của 11 skill chiếm dưới 1.000 token, tương đương dưới 0,50% cửa sổ context 200k. Mức sử dụng token thực tế còn phụ thuộc vào tác vụ, tài liệu tham chiếu được nạp và môi trường agent.',
         },
         {
           q: 'Quy trình cốt lõi phù hợp với những lĩnh vực nào?',
-          a: 'Sáu skill cốt lõi—rk-survey, rk-idea, rk-method, rk-data, rk-write và rk-report—mô tả một quy trình thực nghiệm tổng quát có thể điều chỉnh theo nhiều lĩnh vực. Bốn module chuyên ngành là phần mở rộng tùy chọn.',
+          a: 'Sáu skill cốt lõi—rk-survey, rk-idea, rk-method, rk-data, rk-write và rk-report—mô tả một quy trình thực nghiệm tổng quát có thể điều chỉnh theo nhiều lĩnh vực. Năm module là phần mở rộng tùy chọn.',
         },
         {
           q: 'Các skill được gọi như thế nào sau khi cài đặt?',

@@ -18,7 +18,7 @@
    - [2.2 Giao thức xác định bài báo hiện hành (Active Paper Declaration)](#22-giao-thức-xác-định-bài-báo-hiện-hành-active-paper-declaration)
    - [2.3 Kệ tài liệu dùng chung ở chế độ Chỉ Đọc (Read-Only)](#23-kệ-tài-liệu-dùng-chung-ở-chế-độ-chỉ-đọc-read-only)
    - [2.4 Ngôn ngữ khi làm việc](#24-ngôn-ngữ-khi-làm-việc)
-3. [Sổ Tay Vận Hành Chi Tiết 10 Kỹ Năng](#3-sổ-tay-vận-hành-chi-tiết-10-kỹ-năng)
+3. [Sổ Tay Vận Hành Chi Tiết 11 Kỹ Năng](#3-sổ-tay-vận-hành-chi-tiết-11-kỹ-năng)
    - [Phần 1: Quy trình cốt lõi 6 giai đoạn](#phần-1-quy-trình-cốt-lõi-6-giai-đoạn)
      - [01. rk-survey: Khảo sát tài liệu & Xác minh nguồn gốc](#01-rk-survey-khảo-sát-tài-liệu--xác-minh-nguồn-gốc)
      - [02. rk-idea: Xây dựng giả thuyết & Đối lập bác bỏ](#02-rk-idea-xây-dựng-giả-thuyết--đối-lập-bác-bỏ)
@@ -26,11 +26,12 @@
      - [04. rk-data: Dữ liệu thô & Kiểm chứng chạy lại độc lập](#04-rk-data-dữ-liệu-thô--kiểm-chứng-chạy-lại-độc-lập)
      - [05. rk-write: Soạn thảo bản thảo cấu trúc](#05-rk-write-soạn-thảo-bản-thảo-cấu-trúc)
      - [06. rk-report: Báo cáo định kỳ & Phổ biến kết quả](#06-rk-report-báo-cáo-định-kỳ--phổ-biến-kết-quả)
-   - [Phần 2: 4 Module chuyên ngành mở rộng](#phần-2-4-module-chuyên-ngành-mở-rộng)
+   - [Phần 2: 5 Module mở rộng](#phần-2-5-module-mở-rộng)
      - [07. rk-quantum: Mô phỏng điện toán lượng tử](#07-rk-quantum-mô-phỏng-điện-toán-lượng-tử)
      - [08. rk-quantum-network: Giao thức mạng lượng tử](#08-rk-quantum-network-giao-thức-mạng-lượng-tử)
      - [09. rk-ai: Kiểm chuẩn học máy & Chống rò rỉ dữ liệu](#09-rk-ai-kiểm-chuẩn-học-máy--chống-rò-rỉ-dữ-liệu)
      - [10. rk-academic-visualize: Minh họa khoa học & Slide thuyết trình](#10-rk-academic-visualize-minh-họa-khoa-học--slide-thuyết-trình)
+     - [11. rk-explain: Trang giải thích bài báo](#11-rk-explain-trang-giải-thích-bài-báo)
 4. [Kịch Bản Thực Chiến Trọn Vẹn (Từ Ý Tưởng Đến Xuất Bản)](#4-kịch-bản-thực-chiến-trọn-vẹn-từ-ý-tưởng-đến-xuất-bản)
 5. [Bảng Tra Cứu Nhanh & Mẫu Prompt Thực Chiến](#5-bảng-tra-cứu-nhanh--mẫu-prompt-thực-chiến)
 6. [Các Cạm Bẫy (Anti-Patterns) & Cơ Chế Phòng Vệ](#6-các-cạm-bẫy-anti-patterns--cơ-chế-phòng-vệ)
@@ -48,7 +49,7 @@ Các SOP Markdown cốt lõi chỉ cần agent tương thích. Kiểm tra bộ s
 | Công cụ | Phiên bản tối thiểu | Mục đích sử dụng | Mức độ cần thiết |
 |---|---|---|---|
 | **Python** | 3.9+ | Chạy bộ kiểm tra toàn vẹn, kiểm tra bố cục slide OOXML, xác thực hash suite | **Cần cho các bước kiểm tra này** (chỉ dùng thư viện chuẩn: `xml.etree`, `zipfile`, `hashlib`, `unittest`; không cần cài pip package ngoài) |
-| **Pandoc** | 3.0+ | Biên dịch công thức LaTeX sang Office Math Markup Language (OMML `a14:m`) native cho slide | **Bắt buộc** khi dùng `rk-academic-visualize` để inject công thức toán (`inject-math.py`) |
+| **Pandoc** | 3.0+ | Biên dịch công thức LaTeX sang Office Math Markup Language (OMML `a14:m`) native cho slide, hoặc MathML | **Bắt buộc** khi dùng `rk-academic-visualize` để inject công thức toán (`inject-math.py`) và khi trang `rk-explain` có công thức |
 | **LaTeX / TikZ** | TeX Live 2022+ / MacTeX | Biên dịch mã nguồn TikZ `.tex` sang PDF vector | **Cần khi render TikZ trên máy**, tùy chọn với SOP cốt lõi |
 | **Công cụ render & xem ảnh** | Tùy định dạng | Chuyển PDF thành ảnh; render Mermaid/SVG; mở ảnh raster để kiểm tra trực quan | **Cần để xác nhận hình đã kiểm tra** (ví dụ Ghostscript/Poppler, renderer Mermaid, trình duyệt/công cụ vector); tùy chọn với SOP cốt lõi |
 | **Git** | 2.30+ | Quản lý phiên bản bài báo và mã nguồn | **Bắt buộc** |
@@ -65,6 +66,8 @@ pandoc --version
 
 # Chạy bộ test suite độc lập cho slide và toán học
 python3 -m unittest discover skills/rk-academic-visualize/scripts/tests
+python3 -m unittest discover skills/rk-write/scripts/tests
+python3 -m unittest discover skills/rk-explain/scripts/tests
 ```
 
 Khi vẽ hình, tìm renderer và công cụ chuyển PDF thành ảnh đã cài bằng `command -v pdflatex`, `command -v xelatex`, `command -v gs` hoặc `command -v pdftoppm`. Nếu có `pdflatex` và Ghostscript, chạy ví dụ TikZ từ thư mục gốc của repository:
@@ -82,7 +85,7 @@ Sau đó mở `figure-output/two-pass-flow.png` bằng khả năng xem ảnh c�
 #### Cách A: Skills CLI (Khuyên dùng từ Vercel Labs)
 Bộ công cụ chuẩn hoá kỹ năng cho các AI coding agent:
 ```bash
-# Cài đặt trọn bộ 10 kỹ năng từ GitHub
+# Cài đặt trọn bộ 11 kỹ năng từ GitHub
 npx skills add vinhnt21/research-kit
 
 # Hoặc cài đặt riêng một kỹ năng chỉ định
@@ -238,9 +241,7 @@ python3 scripts/check-suite.py
 ```
 Nếu mọi thứ đạt chuẩn, bạn sẽ nhận được thông báo:
 ```text
-All 10 skills verified successfully.
-Standing context footprint: < 1,000 tokens (< 0.50% of 200k window).
-No broken relative references detected.
+ok
 ```
 
 ---
@@ -311,7 +312,7 @@ Bản thảo, nhãn hình, và slide theo ngôn ngữ của chính tài liệu �
 
 ---
 
-## 3. Sổ Tay Vận Hành Chi Tiết 10 Kỹ Năng
+## 3. Sổ Tay Vận Hành Chi Tiết 11 Kỹ Năng
 
 ### Phần 1: Quy trình cốt lõi 6 giai đoạn
 
@@ -442,6 +443,7 @@ flowchart LR
 * **Đường dẫn**: [`skills/rk-write/SKILL.md`](file:///Users/vinhnt/DATA/learning/research-skills/skills/rk-write/SKILL.md)
 * **Giai đoạn**: Giai đoạn 05 (Viết bản thảo & Rebuttal)
 * **Mục đích & Ranh giới**: Soạn thảo các phần của bài báo theo kỷ luật học thuật: mỗi đoạn văn chỉ chứa đúng một ý cốt lõi (1 core idea/paragraph), đối chiếu 100% nhận định với bằng chứng thực nghiệm, soạn thảo thư phản hồi người bình duyệt (reviewer rebuttal).
+* **Lối viết**: Câu khẳng định trực tiếp. Mỗi đoạn nêu ý chính trước, rồi đưa bằng chứng. Văn bản, tiêu đề và chú thích không dùng câu hỏi trực tiếp hay câu hỏi tu từ; câu hỏi nghiên cứu được viết thành mục tiêu hoặc giả thuyết cần kiểm. [Hướng dẫn lối viết](../skills/rk-write/references/writing-style.md) có tám quy tắc, nguồn của từng quy tắc và ví dụ viết lại bằng tiếng Anh, tiếng Việt. Kiểm bản thảo bằng `python3 skills/rk-write/scripts/check-prose.py <bản-thảo>`: câu hỏi là lỗi, chữ thừa và câu dài là cảnh báo để xem lại.
 * **Khi nào NÊN dùng**:
   - Viết bản thảo các mục Tóm tắt (Abstract), Giới thiệu (Intro), Phương pháp (Methods), Kết quả (Results), Thảo luận (Discussion).
   - Soát lỗi lập luận và kiểm tra tính nhất quán giữa tuyên bố và số liệu.
@@ -492,7 +494,7 @@ flowchart LR
 
 ---
 
-### Phần 2: 4 Module chuyên ngành mở rộng
+### Phần 2: 5 Module mở rộng
 
 ---
 
@@ -536,12 +538,32 @@ flowchart LR
 * **Phạm vi**: Vẽ hình khoa học bằng LaTeX TikZ, SVG và Mermaid với khoảng cách theo chiều cao thực của khối, nhãn loopback dễ đọc, khung bao đủ nội dung; làm slide với công thức inline native OMML và quyết định visual bám nguồn.
 * **Nguyên tắc bất biến**: Giữ đúng các bước thuật toán trong nguồn. Đi dây thẳng góc dễ đọc, chủ động ngắt dòng công thức nhiều dòng; chỉ dùng thẻ đồng kích thước và căn các tầng chức năng khi hai pass có thể so sánh. Khoảng hở phải theo chiều cao thực của khối; tọa độ khởi đầu chưa đủ để kết luận hình đạt. Công thức trong slide là OMML native chỉnh sửa được, không dùng ảnh hay ký tự unicode giả lập; slide chỉ nêu luận điểm đã có trong bài báo.
 * **Cổng hoàn thành hình**: Biên dịch/render bằng công cụ đúng định dạng, mở ảnh raster và kiểm tra đủ năm tiêu chí: khoảng cách giữa các khối, dây nối không đè chữ, nhãn không chạm viền, khung bao đủ nội dung và thẻ so sánh căn đúng, lề ngoài thoáng. Có lỗi thì sửa, render lại và mở lại ảnh trước khi báo hoàn thành. Nếu chưa render hoặc chưa mở ảnh để kiểm tra được, ghi rõ hình chưa được xác minh.
-* **Cổng visual và kiểm soát asset cho slide**: Mỗi slide nội dung/tóm tắt mới đều ghi nhận quyết định `visual` (`type`, `purpose`, `source`), hoặc ghi `type: "none"` kèm lý do giải thích. Ưu tiên biểu đồ từ dữ liệu thực nghiệm hoặc sơ đồ quy trình sinh bằng mã; slide thuần chữ vẫn hợp lệ khi cần diễn giải cô đọng. Với icon/hình ảnh tải từ bên ngoài, kiểm tra kỹ giấy phép và quy định credit của từng file, ghi lại URL, tác giả, license, ngày truy cập/phiên bản, các điểm chỉnh sửa, vị trí dùng trên slide và mã SHA-256 vào `visual-ledger.json`. Chạy thêm linter tùy chọn `python3 skills/rk-academic-visualize/scripts/check-visual-plan.py slide-plan.json [visual-ledger.json] --require-visual --pictogram-review` sau bộ kiểm tra deck. Với icon, `scripts/icon-url.py` in URL đã pin phiên bản từ sáu bộ icon mở (chạy offline); agent tự tải file và chuyển sang mirror hoặc bộ khác nếu lỗi; `scripts/register-icon.py register` làm sạch, đồng bộ nét/kích thước/màu, render PNG và ghi ledger; `register-icon.py sheet` xếp các icon trộn cạnh nhau để kiểm tra. Chèn PNG vào PPTX, rồi kiểm tra PDF xuất ra. Toàn bộ các bước kiểm tra đều dùng thư viện chuẩn Python 3.9+ (zero external pip). Xem [hướng dẫn visual asset](../skills/rk-academic-visualize/references/visual-assets.md).
-* **Khoảng cách và mũi tên**: Khoảng hở giữa hai block có nối phải đủ cho đầu mũi tên, một đoạn thân nhìn thấy được và nhãn nếu có (style guide §1.1). `check-deck.py` báo lỗi khi block đối diện gần hơn 1,2% chiều cao slide và khi mũi tên ngắn hơn 4% (một đầu) hoặc 6% (hai đầu); `scripts/check-svg-layout.py figure.svg` áp dụng cùng nguyên tắc cho hình SVG, kèm cảnh báo chữ tràn ước lượng, đầu mũi tên lọt vào block, dây cắt nhãn và hình nhiều chữ mà không có pictogram.
+* **Ràng buộc hình**: [figure-constraints.md](../skills/rk-academic-visualize/references/figure-constraints.md) áp dụng cho mọi hình của bài báo, slide và blog. Mỗi khối gọi tên một đối tượng, tác nhân, hành động hoặc trạng thái có đúng một icon; nhãn dài 1 đến 4 từ, cả khối tối đa 10 từ; phần còn lại đưa vào chú thích và không bỏ sót bước hay nhánh nào. Cỡ chữ, cỡ icon và tổng số chữ được kiểm ở kích thước cuối bằng `check-svg-layout.py figure.svg --profile paper|paper-wide|slide|blog` (thêm `--chart` cho biểu đồ số liệu, `--final-width` cho khổ riêng của nơi đăng). Hình tiếng Việt được 1,5 lần hạn mức chữ. Sáu bộ icon đã pin không cần ghi nguồn trên hình; ledger hoặc comment trong mã nguồn giữ thông báo giấy phép.
+* **Cổng visual và kiểm soát asset cho slide**: Mỗi slide nội dung/tóm tắt mới đều ghi nhận quyết định `visual` (`type`, `purpose`, `source`), hoặc ghi `type: "none"` kèm lý do giải thích. Ưu tiên biểu đồ từ dữ liệu thực nghiệm hoặc sơ đồ quy trình sinh bằng mã; slide thuần chữ vẫn hợp lệ khi cần diễn giải cô đọng. Với icon/hình ảnh tải từ bên ngoài, kiểm tra kỹ giấy phép của từng file, ghi lại URL, tác giả, license, ngày truy cập/phiên bản, các điểm chỉnh sửa, vị trí dùng trên slide và mã SHA-256 vào `visual-ledger.json`. Chạy thêm linter tùy chọn `python3 skills/rk-academic-visualize/scripts/check-visual-plan.py slide-plan.json [visual-ledger.json] --require-visual --require-pictogram` sau bộ kiểm tra deck. Với icon, `scripts/icon-url.py` in URL đã pin phiên bản từ sáu bộ icon mở (chạy offline); agent tự tải file và chuyển sang mirror hoặc bộ khác nếu lỗi; `scripts/register-icon.py register` làm sạch, đồng bộ nét/kích thước/màu, render PNG và ghi ledger; `register-icon.py sheet` xếp các icon trộn cạnh nhau để kiểm tra. Chèn PNG vào PPTX, rồi kiểm tra PDF xuất ra. Toàn bộ các bước kiểm tra đều dùng thư viện chuẩn Python 3.9+ (zero external pip). Xem [hướng dẫn visual asset](../skills/rk-academic-visualize/references/visual-assets.md).
+* **Khoảng cách và mũi tên**: Khoảng hở giữa hai block có nối phải đủ cho đầu mũi tên, một đoạn thân nhìn thấy được và nhãn nếu có (style guide §1.1). `check-deck.py` báo lỗi khi block đối diện gần hơn 1,2% chiều cao slide và khi mũi tên ngắn hơn 4% (một đầu) hoặc 6% (hai đầu); `scripts/check-svg-layout.py figure.svg` áp dụng cùng nguyên tắc cho hình SVG, kèm cảnh báo chữ tràn ước lượng, đầu mũi tên lọt vào block, dây cắt nhãn và, khi có profile, khối thiếu icon hoặc chữ quá nhỏ.
 * **Tham chiếu bố cục & render**: [Hướng dẫn minh họa](../skills/rk-academic-visualize/references/illustration-guide.md) quy định các ngưỡng khoảng cách, nhãn loopback xoay nghiêng và so le, hành lang giữa/ngoài thẻ, badge nền trắng giữ hướng mũi tên rõ ràng, và vị trí khối kết thúc chung. Có thể bắt đầu từ [mã TikZ minh họa hai pass](../skills/rk-academic-visualize/assets/two-pass-flow.tex), rồi sửa các bước theo đúng thuật toán đang vẽ.
 * **Mẫu câu lệnh**:
   - **VI**: `"Dùng @rk-academic-visualize vẽ luồng hai pass bằng TikZ từ [nguồn]. Giữ đúng các bước thuật toán, tính khoảng cách theo chiều cao thực của khối, bố trí dây và nhãn loopback dễ đọc, rồi biên dịch, render, mở ảnh và sửa đủ năm tiêu chí trước khi bàn giao."`
   - **EN**: `"Use @rk-academic-visualize to draw a two-pass TikZ workflow from [source]. Preserve the algorithm stages, space nodes by actual heights, route and label loopbacks clearly, then compile, render, open the image, and fix all five visual checks before delivery."`
+
+---
+
+#### 11. rk-explain: Trang giải thích bài báo
+* **Đường dẫn**: [`skills/rk-explain/SKILL.md`](../skills/rk-explain/SKILL.md)
+* **Lĩnh vực**: Tài liệu đọc kèm và truyền thông nghiên cứu
+* **Phạm vi**: Giải thích một bài báo bằng một trang HTML: tóm tắt, bài toán, kiến thức nền, phương pháp, từng công thức kèm ví dụ tính tay, kết quả và độ bất định, giới hạn, bài tập và bảng thuật ngữ. Hình do `rk-academic-visualize` tạo theo profile `blog`.
+* **Khi nào KHÔNG dùng**: Viết bản thảo (`rk-write`), làm báo cáo hay bài nói (`rk-report`), so sánh nhiều bài (`rk-survey`).
+* **Đặc điểm trang**: Một file mở được offline, hình và công thức MathML nằm sẵn bên trong, có nền sáng và tối, bản in, và mục lục mở từ một nút cố định ở góc, đánh dấu phần đang đọc.
+* **Nguyên tắc bất biến**: Mọi con số, công thức và khẳng định phải có nguồn trong `assets/explain-record.md` trước khi lên trang. Kiến thức nền và ví dụ tự đặt được ghi rõ. Bài chưa công bố chỉ để trên máy.
+* **Dựng và kiểm tra**:
+  ```bash
+  python3 skills/rk-explain/scripts/build-page.py explainer/content.html --lang vi --script explainer/labs.js --out explainer/paper.html
+  python3 skills/rk-explain/scripts/check-page.py explainer/paper.html
+  ```
+  Sau đó mở trang ở khổ máy tính và điện thoại, với cả hai nền. Có thể bắt đầu từ [nội dung mẫu](../skills/rk-explain/assets/example/content.html).
+* **Mẫu câu lệnh**:
+  - **VI**: `"Dùng @rk-explain làm trang HTML giải thích bài báo [paper.pdf] cho người ngoài ngành, có ví dụ tính tay và hình có icon."`
+  - **EN**: `"Use @rk-explain to build an HTML explainer of [paper.pdf] for graduate students outside the field, with worked examples and icon-led figures."`
 
 ---
 
@@ -584,6 +606,8 @@ Tuần 6: Minh họa & Báo cáo bảo vệ
 └── @rk-academic-visualize phối hợp cùng @rk-report
     ├── Thực hiện: Vẽ sơ đồ kiến trúc bằng LaTeX TikZ và làm slide báo cáo
     └── Cổng hoàn thành: Hình đã render và kiểm tra trực quan; slide bám số liệu đã thẩm định
+└── @rk-explain (tùy chọn)
+    └── Thực hiện: Dựng trang HTML giải thích cho người đọc bài báo đã hoàn thành
 ```
 
 ---
@@ -604,6 +628,7 @@ Tuần 6: Minh họa & Báo cáo bảo vệ
 | Mô phỏng định tuyến mạng lượng tử | `rk-quantum-network` | `"@rk-quantum-network đánh giá fidelity phân phối vướng víu qua mạng repeater"` |
 | Kiểm tra rò rỉ dữ liệu học máy (Data leakage) | `rk-ai` | `"@rk-ai rà soát pipeline tiền xử lý để phát hiện data leakage train/test"` |
 | Vẽ luồng hai pass bằng TikZ | `rk-academic-visualize` | `"@rk-academic-visualize vẽ luồng hai pass từ [nguồn], giữ đúng các bước, tính khoảng cách theo chiều cao thực, render và mở ảnh rồi sửa đủ năm tiêu chí trực quan"` |
+| Giải thích một bài báo bằng một trang HTML | `rk-explain` | `"@rk-explain làm trang HTML giải thích [paper.pdf], có ví dụ tính tay và hình có icon"` |
 
 ---
 

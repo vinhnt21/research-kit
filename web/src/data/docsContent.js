@@ -3,10 +3,10 @@ export const docsContent = {
     hero: {
       eyebrow: "TECHNICAL HANDBOOK & REFERENCE",
       title: "Research Kit Documentation",
-      subtitle: "The comprehensive guide to installing, updating, managing multiple papers in one repo, and running empirical research with the 10 procedural skills across AI agents (Cursor, Claude Code, Codex, Antigravity). Source Markdown lives in documents/.",
+      subtitle: "The comprehensive guide to installing, updating, managing multiple papers in one repo, and running empirical research with the 11 procedural skills across AI agents (Cursor, Claude Code, Codex, Antigravity). Source Markdown lives in documents/.",
       stats: [
         { label: "Pipeline", value: "6 Core Stages" },
-        { label: "Extensions", value: "4 Domains" },
+        { label: "Extensions", value: "5 Modules" },
         { label: "Standing Context", value: "<0.50%" },
         { label: "Toolchain Architecture", value: "Auditable SOPs & CLI" },
       ],
@@ -15,7 +15,7 @@ export const docsContent = {
       lifecycle: "Installation & Lifecycle",
       architecture: "Multiple Papers / One Repo",
       coreSkills: "Core Pipeline Skills (6)",
-      domainSkills: "Domain Extensions (4)",
+      domainSkills: "Extension Modules (5)",
       playbook: "End-to-End Playbook",
       cheatsheet: "Decision Matrix & Prompts",
       antipatterns: "Anti-Patterns & Pitfalls",
@@ -146,12 +146,12 @@ export const docsContent = {
           cmd: "pandoc --version",
         },
         {
-          label: "Run Slide & Math Injection Unit Tests",
-          cmd: "python3 -m unittest discover skills/rk-academic-visualize/scripts/tests",
+          label: "Run Figure, Prose, and Explainer Unit Tests",
+          cmd: "python3 -m unittest discover skills/rk-academic-visualize/scripts/tests\npython3 -m unittest discover skills/rk-write/scripts/tests\npython3 -m unittest discover skills/rk-explain/scripts/tests",
         },
         {
           label: "Check Visual Decisions and External Asset Provenance",
-          cmd: "python3 skills/rk-academic-visualize/scripts/check-visual-plan.py slide-plan.json --require-visual --pictogram-review\n# If external assets are used, insert visual-ledger.json before --require-visual.",
+          cmd: "python3 skills/rk-academic-visualize/scripts/check-visual-plan.py slide-plan.json --require-visual --require-pictogram\n# If external assets are used, insert visual-ledger.json before --require-visual.",
         },
         {
           label: "Find Pinned Icon URLs Across Six Open Libraries (Offline)",
@@ -162,8 +162,16 @@ export const docsContent = {
           cmd: "python3 skills/rk-academic-visualize/scripts/register-icon.py register downloads/database.svg --library tabler --name database --out-dir assets --ledger visual-ledger.json --slides 4",
         },
         {
-          label: "Check an SVG Figure for Crowded Blocks and Short Arrows",
-          cmd: "python3 skills/rk-academic-visualize/scripts/check-svg-layout.py figure.svg",
+          label: "Check an SVG Figure: Icons, Wording, Size, and Spacing",
+          cmd: "python3 skills/rk-academic-visualize/scripts/check-svg-layout.py figure.svg --profile paper\n# Profiles: paper, paper-wide, slide, blog. Add --chart for a data chart.",
+        },
+        {
+          label: "Check a Draft for Questions and Filler",
+          cmd: "python3 skills/rk-write/scripts/check-prose.py manuscript/draft.md",
+        },
+        {
+          label: "Build and Check a Paper Explainer Page",
+          cmd: "python3 skills/rk-explain/scripts/build-page.py explainer/content.html --lang vi --script explainer/labs.js --out explainer/paper.html\npython3 skills/rk-explain/scripts/check-page.py explainer/paper.html",
         },
         {
           label: "Sanitize a Selected SVG Before PNG Rendering",
@@ -291,7 +299,7 @@ export const docsContent = {
           id: "rk-write",
           stage: "Stage 05",
           name: "Structured Manuscript Drafting",
-          duty: "Draft the paper with one idea per paragraph, check every claim against evidence, and write reviewer replies.",
+          duty: "Draft the paper in direct declarative prose with one idea per paragraph, check every claim against evidence, and write reviewer replies.",
           whenToUse: "Drafting Abstract, Intro, Methods, Results, Discussion; auditing claim-to-evidence parity; peer-review rebuttal.",
           whenNotToUse: "Recalculating statistics from raw data, building slide decks.",
           inputs: "assets/analysis-record.md, assets/method-plan.md, assets/search-record.md.",
@@ -299,7 +307,7 @@ export const docsContent = {
           gate: "Every claim and number must point back to a verified rerun log or a checked citation.",
           promptVi: "Gọi @rk-write để viết phần Kết quả (Section 4). Đảm bảo mỗi đoạn 1 ý chính và đối chiếu số liệu với analysis-record.md.",
           promptEn: "Use @rk-write to draft Section 4 (Results). Ensure each paragraph has 1 core idea and audit claims against analysis-record.md.",
-          files: "references/claim-evidence.md, section-roles.md, paragraph-flow.md, review-and-response.md",
+          files: "references/claim-evidence.md, section-roles.md, paragraph-flow.md, review-and-response.md, writing-style.md, scripts/check-prose.py",
         },
         {
           id: "rk-report",
@@ -318,7 +326,7 @@ export const docsContent = {
       ],
     },
     domainSkills: {
-      title: "Domain Specialist Extensions (4 Modules)",
+      title: "Specialist Extensions (5 Modules)",
       desc: "Domain-specific extensions reflecting specialized computational disciplines and scientific visualization:",
       items: [
         {
@@ -352,11 +360,20 @@ export const docsContent = {
           id: "rk-academic-visualize",
           domain: "Scientific Visualization & Slides",
           examples: "View the TikZ figure and native-equation slide in the development log; click an image to enlarge it",
-          duty: "Scientific TikZ, Mermaid, and SVG figures with verified layout; source-grounded talk slides with native inline OMML math, explicit visual decisions, and per-asset provenance.",
-          invariant: "Preserve source algorithm stages and five figure checks. For each new content slide, choose a source-backed chart, icon-led diagram, selected licensed asset, or justified text-only layout. Size gaps for arrows, not just to avoid overlap. Sanitize external SVG before PNG rendering and inspect visible credit in the exported PDF. Unavailable rendering or image inspection means unverified.",
+          duty: "Icon-led TikZ, Mermaid, and SVG figures for papers, slides, and blogs, with limits on words, icons, and size; source-grounded talk slides with native inline OMML math, explicit visual decisions, and per-asset provenance.",
+          invariant: "Preserve source algorithm stages and five figure checks. For each new content slide, choose a source-backed chart, icon-led diagram, selected licensed asset, or justified text-only layout. Size gaps for arrows, not just to avoid overlap. Sanitize external SVG before PNG rendering. The pinned icon libraries need no visible credit. Unavailable rendering or image inspection means unverified.",
           promptVi: "Dùng @rk-academic-visualize vẽ luồng hai pass bằng TikZ từ [nguồn]. Giữ đúng các bước, tính khoảng cách theo chiều cao thực, bố trí dây và nhãn loopback dễ đọc, rồi render, mở ảnh và sửa đủ năm tiêu chí trực quan.",
           promptEn: "Use @rk-academic-visualize to draw a two-pass TikZ flow from [source]. Preserve its stages, use actual node heights, route and label loopbacks clearly, then render, open the image, and fix all five visual checks.",
-          files: "references/illustration-guide.md, references/style-guide.md, references/visual-assets.md, references/icon-sources.json, scripts/inject-math.py, scripts/inject-morph.py, scripts/check-deck.py, scripts/check-visual-plan.py, scripts/check-svg-layout.py, scripts/icon-url.py, scripts/register-icon.py, scripts/sanitize-svg.py",
+          files: "references/figure-constraints.md, references/illustration-guide.md, references/style-guide.md, references/visual-assets.md, references/icon-sources.json, scripts/inject-math.py, scripts/inject-morph.py, scripts/check-deck.py, scripts/check-visual-plan.py, scripts/check-svg-layout.py, scripts/icon-url.py, scripts/register-icon.py, scripts/sanitize-svg.py",
+        },
+        {
+          id: "rk-explain",
+          domain: "Paper Explainer Page",
+          duty: "Explain one paper as a single offline HTML page: method, formulas with worked examples, labs, results, limits, and exercises. A fixed corner button opens the contents list.",
+          invariant: "Every number, formula, and claim is traced to the paper before it reaches the page. Invented teaching examples are labeled. An unpublished paper stays local.",
+          promptVi: "Dùng @rk-explain làm trang HTML giải thích bài báo [paper.pdf] cho người ngoài ngành, có ví dụ tính tay và hình có icon.",
+          promptEn: "Use @rk-explain to build an HTML explainer of [paper.pdf] for graduate students outside the field, with worked examples and icon-led figures.",
+          files: "references/page-structure.md, references/explanation-style.md, assets/explainer-template.html, assets/explain-record.md, assets/example/, scripts/build-page.py, scripts/check-page.py",
         },
       ],
     },
@@ -467,6 +484,11 @@ export const docsContent = {
           skill: "rk-academic-visualize",
           prompt: "@rk-academic-visualize draw a two-pass flow from [source], preserve its stages, use actual node heights, render and open the image, then fix all five visual checks",
         },
+        {
+          task: "Explain a paper on one HTML page",
+          skill: "rk-explain",
+          prompt: "@rk-explain build an HTML explainer of [paper.pdf] with worked examples and icon-led figures",
+        },
       ],
     },
     antipatterns: {
@@ -500,10 +522,10 @@ export const docsContent = {
     hero: {
       eyebrow: "CẨM NANG KỸ THUẬT & HƯỚNG DẪN VẬN HÀNH",
       title: "Tài Liệu Hướng Dẫn Research Kit",
-      subtitle: "Cẩm nang hướng dẫn đầy đủ từ cài đặt, cập nhật, quản lý nhiều bài báo trong cùng một repo đến quy trình nghiên cứu thực nghiệm với 10 kỹ năng chuẩn hoá cho AI agent (Cursor, Claude Code, Codex, Antigravity). Nguồn Markdown nằm trong documents/.",
+      subtitle: "Cẩm nang hướng dẫn đầy đủ từ cài đặt, cập nhật, quản lý nhiều bài báo trong cùng một repo đến quy trình nghiên cứu thực nghiệm với 11 kỹ năng chuẩn hoá cho AI agent (Cursor, Claude Code, Codex, Antigravity). Nguồn Markdown nằm trong documents/.",
       stats: [
         { label: "Quy trình", value: "6 Giai đoạn lõi" },
-        { label: "Mở rộng", value: "4 Chuyên ngành" },
+        { label: "Mở rộng", value: "5 Module" },
         { label: "Chiếm dụng Context", value: "<0,50%" },
         { label: "Kiến trúc công cụ", value: "SOP chuẩn & CLI độc lập" },
       ],
@@ -512,7 +534,7 @@ export const docsContent = {
       lifecycle: "Cài đặt & Vòng đời",
       architecture: "Nhiều bài báo / cùng repo",
       coreSkills: "6 Kỹ Năng Cốt Lõi",
-      domainSkills: "4 Module Chuyên Ngành",
+      domainSkills: "5 Module Mở Rộng",
       playbook: "Kịch Bản Thực Chiến",
       cheatsheet: "Bảng Tra Cứu & Prompt",
       antipatterns: "Cạm Bẫy & Phòng Vệ",
@@ -643,12 +665,12 @@ export const docsContent = {
           cmd: "pandoc --version",
         },
         {
-          label: "Chạy trọn bộ kiểm thử đơn vị cho slide và chèn toán OMML",
-          cmd: "python3 -m unittest discover skills/rk-academic-visualize/scripts/tests",
+          label: "Chạy kiểm thử đơn vị cho hình, lối viết và trang giải thích",
+          cmd: "python3 -m unittest discover skills/rk-academic-visualize/scripts/tests\npython3 -m unittest discover skills/rk-write/scripts/tests\npython3 -m unittest discover skills/rk-explain/scripts/tests",
         },
         {
           label: "Kiểm tra quyết định visual và nguồn gốc asset ngoài",
-          cmd: "python3 skills/rk-academic-visualize/scripts/check-visual-plan.py slide-plan.json --require-visual --pictogram-review\n# Nếu dùng asset ngoài, chèn visual-ledger.json trước --require-visual.",
+          cmd: "python3 skills/rk-academic-visualize/scripts/check-visual-plan.py slide-plan.json --require-visual --require-pictogram\n# Nếu dùng asset ngoài, chèn visual-ledger.json trước --require-visual.",
         },
         {
           label: "Tìm URL icon đã pin trong sáu bộ icon mở (offline)",
@@ -659,8 +681,16 @@ export const docsContent = {
           cmd: "python3 skills/rk-academic-visualize/scripts/register-icon.py register downloads/database.svg --library tabler --name database --out-dir assets --ledger visual-ledger.json --slides 4",
         },
         {
-          label: "Kiểm tra hình SVG: block quá gần, mũi tên quá ngắn",
-          cmd: "python3 skills/rk-academic-visualize/scripts/check-svg-layout.py figure.svg",
+          label: "Kiểm tra hình SVG: icon, số chữ, cỡ chữ và khoảng cách",
+          cmd: "python3 skills/rk-academic-visualize/scripts/check-svg-layout.py figure.svg --profile paper\n# Profiles: paper, paper-wide, slide, blog. Add --chart for a data chart.",
+        },
+        {
+          label: "Kiểm tra bản thảo: câu hỏi và chữ thừa",
+          cmd: "python3 skills/rk-write/scripts/check-prose.py manuscript/draft.md",
+        },
+        {
+          label: "Dựng và kiểm tra trang giải thích bài báo",
+          cmd: "python3 skills/rk-explain/scripts/build-page.py explainer/content.html --lang vi --script explainer/labs.js --out explainer/paper.html\npython3 skills/rk-explain/scripts/check-page.py explainer/paper.html",
         },
         {
           label: "Làm sạch SVG đã chọn trước khi render PNG",
@@ -788,7 +818,7 @@ export const docsContent = {
           id: "rk-write",
           stage: "Giai đoạn 05",
           name: "Soạn Thảo Bản Thảo Cấu Trúc",
-          duty: "Soạn thảo bài báo theo quy tắc mỗi đoạn một ý, đối chiếu mọi khẳng định với bằng chứng, và viết thư trả lời phản biện.",
+          duty: "Soạn thảo bài báo bằng câu khẳng định trực tiếp, mỗi đoạn một ý, đối chiếu mọi khẳng định với bằng chứng, và viết thư trả lời phản biện.",
           whenToUse: "Viết Abstract, Intro, Methods, Results, Discussion; đối soát số liệu; viết thư trả lời phản biện.",
           whenNotToUse: "Tính toán lại số liệu thống kê, làm slide thuyết trình.",
           inputs: "assets/analysis-record.md, assets/method-plan.md, assets/search-record.md.",
@@ -796,7 +826,7 @@ export const docsContent = {
           gate: "Mọi khẳng định và con số trong bài phải đối chiếu được với log chạy lại hoặc tài liệu trích dẫn đã kiểm.",
           promptVi: "Gọi @rk-write để viết phần Kết quả (Section 4). Đảm bảo mỗi đoạn 1 ý chính và đối chiếu số liệu với analysis-record.md.",
           promptEn: "Use @rk-write to draft Section 4 (Results). Ensure each paragraph has 1 core idea and audit claims against analysis-record.md.",
-          files: "references/claim-evidence.md, section-roles.md, paragraph-flow.md, review-and-response.md",
+          files: "references/claim-evidence.md, section-roles.md, paragraph-flow.md, review-and-response.md, writing-style.md, scripts/check-prose.py",
         },
         {
           id: "rk-report",
@@ -815,7 +845,7 @@ export const docsContent = {
       ],
     },
     domainSkills: {
-      title: "4 Module Chuyên Ngành Mở Rộng",
+      title: "5 Module Mở Rộng",
       desc: "Các module chuyên sâu phục vụ nghiên cứu tính toán và minh họa khoa học:",
       items: [
         {
@@ -849,11 +879,20 @@ export const docsContent = {
           id: "rk-academic-visualize",
           domain: "Minh Họa Khoa Học & Slide",
           examples: "Xem hình TikZ và slide công thức native trong nhật ký cải tiến; bấm ảnh để phóng to",
-          duty: "Vẽ hình khoa học TikZ, Mermaid và SVG có bố cục đã kiểm tra; làm slide bám nguồn với toán inline native OMML, quyết định visual rõ và nguồn gốc theo từng asset.",
-          invariant: "Giữ đúng các bước thuật toán trong nguồn và năm tiêu chí kiểm tra hình. Mỗi slide nội dung mới chọn chart/sơ đồ có pictogram bám nguồn, chừa khoảng hở đủ cho mũi tên, asset có license hoặc bố cục chỉ có chữ với lý do rõ. Làm sạch SVG ngoài trước khi render PNG và kiểm tra credit hiện trên PDF. Chưa render hoặc chưa mở ảnh thì ghi rõ chưa xác minh.",
+          duty: "Vẽ hình TikZ, Mermaid và SVG có icon cho bài báo, slide và blog, có giới hạn số chữ, icon và cỡ chữ; làm slide bám nguồn với toán inline native OMML, quyết định visual rõ và nguồn gốc theo từng asset.",
+          invariant: "Giữ đúng các bước thuật toán trong nguồn và năm tiêu chí kiểm tra hình. Mỗi slide nội dung mới chọn chart/sơ đồ có pictogram bám nguồn, chừa khoảng hở đủ cho mũi tên, asset có license hoặc bố cục chỉ có chữ với lý do rõ. Làm sạch SVG ngoài trước khi render PNG. Các bộ icon đã pin không cần ghi nguồn trên hình. Chưa render hoặc chưa mở ảnh thì ghi rõ chưa xác minh.",
           promptVi: "Dùng @rk-academic-visualize vẽ luồng hai pass bằng TikZ từ [nguồn]. Giữ đúng các bước, tính khoảng cách theo chiều cao thực, bố trí dây và nhãn loopback dễ đọc, rồi render, mở ảnh và sửa đủ năm tiêu chí trực quan.",
           promptEn: "Use @rk-academic-visualize to draw a two-pass TikZ flow from [source]. Preserve its stages, use actual node heights, route and label loopbacks clearly, then render, open the image, and fix all five visual checks.",
-          files: "references/illustration-guide.md, references/style-guide.md, references/visual-assets.md, references/icon-sources.json, scripts/inject-math.py, scripts/inject-morph.py, scripts/check-deck.py, scripts/check-visual-plan.py, scripts/check-svg-layout.py, scripts/icon-url.py, scripts/register-icon.py, scripts/sanitize-svg.py",
+          files: "references/figure-constraints.md, references/illustration-guide.md, references/style-guide.md, references/visual-assets.md, references/icon-sources.json, scripts/inject-math.py, scripts/inject-morph.py, scripts/check-deck.py, scripts/check-visual-plan.py, scripts/check-svg-layout.py, scripts/icon-url.py, scripts/register-icon.py, scripts/sanitize-svg.py",
+        },
+        {
+          id: "rk-explain",
+          domain: "Trang Giải Thích Bài Báo",
+          duty: "Giải thích một bài báo bằng một trang HTML mở được offline: phương pháp, công thức kèm ví dụ tính tay, phần tương tác, kết quả, giới hạn và bài tập. Nút cố định ở góc mở mục lục.",
+          invariant: "Mọi con số, công thức và khẳng định phải truy được về bài báo trước khi lên trang. Ví dụ tự đặt được ghi rõ. Bài chưa công bố chỉ để trên máy.",
+          promptVi: "Dùng @rk-explain làm trang HTML giải thích bài báo [paper.pdf] cho người ngoài ngành, có ví dụ tính tay và hình có icon.",
+          promptEn: "Use @rk-explain to build an HTML explainer of [paper.pdf] for graduate students outside the field, with worked examples and icon-led figures.",
+          files: "references/page-structure.md, references/explanation-style.md, assets/explainer-template.html, assets/explain-record.md, assets/example/, scripts/build-page.py, scripts/check-page.py",
         },
       ],
     },
@@ -963,6 +1002,11 @@ export const docsContent = {
           task: "Vẽ luồng hai pass bằng TikZ và kiểm tra trực quan",
           skill: "rk-academic-visualize",
           prompt: "@rk-academic-visualize vẽ luồng hai pass từ [nguồn], giữ đúng các bước, tính khoảng cách theo chiều cao thực, render và mở ảnh rồi sửa đủ năm tiêu chí trực quan",
+        },
+        {
+          task: "Giải thích một bài báo bằng một trang HTML",
+          skill: "rk-explain",
+          prompt: "@rk-explain làm trang HTML giải thích [paper.pdf], có ví dụ tính tay và hình có icon",
         },
       ],
     },

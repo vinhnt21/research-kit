@@ -10,7 +10,7 @@
 
 # 🔬 Research Kit: Bộ Skill Nghiên Cứu Khoa Học Tinh Gọn Cho AI Agent
 
-**Bộ skill nghiên cứu khoa học tinh gọn, chuẩn mực và có thể tái lập dành cho AI Agent — đảm bảo tính nghiêm ngặt thực nghiệm, không làm phình context, và chỉ chiếm dưới 0,50% context thường trực. Bộ kit gồm 6 skill quy trình cốt lõi và 4 skill chuyên ngành mở rộng.**
+**Bộ skill nghiên cứu khoa học tinh gọn, chuẩn mực và có thể tái lập dành cho AI Agent — đảm bảo tính nghiêm ngặt thực nghiệm, không làm phình context, và chỉ chiếm dưới 0,50% context thường trực. Bộ kit gồm 6 skill quy trình cốt lõi và 5 skill mở rộng.**
 
 <p align="center">
   <a href="README.md"><img src="https://img.shields.io/badge/🇺🇸%20English-2563eb?style=for-the-badge" alt="English"></a>
@@ -23,6 +23,7 @@
 
 ## 🎉 Nhật Ký Cải Tiến
 
+- **[2026.12.27]** 📖 **[Trang giải thích bài báo, lối viết trực tiếp & ràng buộc hình]**: Skill mới [`rk-explain`](skills/rk-explain/SKILL.md) biến một bài báo thành một trang HTML chi tiết, mở được offline, có ví dụ tính tay, phần tương tác, hình có icon và mục lục mở từ một nút cố định ở góc. `rk-write` v3.0.0 dùng một lối viết duy nhất là câu khẳng định trực tiếp, kèm `check-prose.py` để bắt câu hỏi và chữ thừa. `rk-academic-visualize` v3.2.0 có thêm [bộ ràng buộc hình](skills/rk-academic-visualize/references/figure-constraints.md) cho bài báo, slide và blog: khối có tên đều có icon, giới hạn số chữ và cỡ chữ theo nơi dùng, không ghi nguồn các bộ icon mở đã pin lên hình.
 - **[2026.12.18]** 🎨 **[Visual dẫn dắt bằng icon & kiểm khoảng cách v3.1.0]**: `rk-academic-visualize` dựng sơ đồ quanh pictogram thay cho các hộp chỉ có chữ. Sáu bộ icon mở (Phosphor, Tabler, Lucide, Iconoir, Material Symbols, Bootstrap Icons) được pin đúng phiên bản kèm bảng ánh xạ khái niệm; icon từ nhiều bộ được đồng bộ về một độ dày nét, kích thước và màu. Script offline mới: `icon-url.py` in URL pinned theo thứ tự mirror, `register-icon.py` làm sạch, đồng bộ, render và ghi nguồn gốc icon đã tải, `check-svg-layout.py` phát hiện hình SVG bị chật. `check-deck.py` nay báo lỗi khi block đặt quá gần hoặc mũi tên quá ngắn để đọc. Xem [hướng dẫn visual asset](skills/rk-academic-visualize/references/visual-assets.md).
 - **[2026.12.08]** 🚀 **[Suite v2.0 & Slide Flipbook kiểu Harvard CS v3.0.0]**: Chuẩn hóa cả 10 skill theo chuẩn mở `agentskills.io` với chỉ dẫn khai thác năng lực agent harness 2026 (subagent chỉ đọc tách context, ưu tiên MCP kiểm nguồn, cô lập dữ liệu thô qua sandbox/worktree, kiểm ảnh trực quan) cùng cấu trúc thư mục nghiên cứu đánh số tùy chọn (`00-admin/` → `99-archive/`). Thiết kế lại `rk-academic-visualize`: bỏ template `.pptx` nhị phân cứng nhắc, chuyển sang ngữ pháp thiết kế khai báo theo phong cách **Harvard CS / CS50 flipbook motion** (chuỗi slide neo tọa độ kèm `scripts/inject-morph.py` cho PowerPoint Morph hoặc HTML `data-auto-animate`), không đánh số trang, và bổ sung kiểm tra tự động **chồng chéo hình/chữ + độ tương phản WCAG AA** trong `check-deck.py`. Xem [hướng dẫn style](skills/rk-academic-visualize/references/style-guide.md).
 - **[2026.10.20]** 🎯 **[Visual học thuật v2.4.0]**: Nâng cấp khả năng trực quan hóa slide — mỗi slide nội dung đều có quyết định visual gắn liền với luận điểm khoa học (ưu tiên biểu đồ số liệu hoặc sơ đồ quy trình thay vì lạm dụng icon trang trí; chấp nhận slide thuần chữ khi cần diễn giải cô đọng). Bổ sung sổ theo dõi bản quyền/credit asset minh bạch (`visual-ledger.json`), quy trình làm sạch SVG sang PNG an toàn, và linter kiểm tra mật độ chữ. Xem [hướng dẫn visual asset](skills/rk-academic-visualize/references/visual-assets.md).
@@ -58,12 +59,12 @@ Research Kit là bộ công cụ mã nguồn mở gồm các **skill nghiên c�
 
 Bộ kit được tổ chức thành **hai phần chính**:
 - **Phần 1 — Quy trình Cốt lõi (6 skill)**: Bao quát toàn bộ vòng đời bài báo khoa học — từ khảo sát tài liệu đến phổ biến kết quả — tạo thành một pipeline thực thi tuần tự, rành mạch từng giai đoạn.
-- **Phần 2 — Mở rộng Chuyên ngành (4 skill)**: Các module chuyên sâu phản ánh hướng nghiên cứu của tác giả (tính toán lượng tử, mạng lượng tử, AI/ML, và trình bày học thuật). Đây là các skill tham khảo — bạn có thể sử dụng, điều chỉnh hoặc thay thế cho phù hợp với lĩnh vực nghiên cứu của mình.
+- **Phần 2 — Mở rộng (5 skill)**: Các module phản ánh hướng nghiên cứu của tác giả (tính toán lượng tử, mạng lượng tử, AI/ML, hình và slide học thuật, trang giải thích bài báo). Đây là các skill tham khảo — bạn có thể sử dụng, điều chỉnh hoặc thay thế cho phù hợp với lĩnh vực nghiên cứu của mình.
 
 So với các thư viện quy mô lớn như **Scientific Agent Skills** (bản v2.65.0, chứa 163 skill chưa qua sàng lọc, chiếm tới 14.246 token thường trực ngay khi mở phiên), Research Kit chỉ chiếm **dưới 0,50%** cửa sổ context tiêu chuẩn.
 
 <p align="center">
-  <img src="figures/workflow-vi.svg" alt="Quy trình thực thi nghiên cứu 6 giai đoạn cốt lõi và 4 module mở rộng chuyên sâu của Research Kit." width="920">
+  <img src="figures/workflow-vi.svg" alt="Quy trình thực thi nghiên cứu 6 giai đoạn cốt lõi và 5 module mở rộng của Research Kit." width="920">
 </p>
 
 ### Phần 1: Quy trình Cốt lõi — 6 Skill cho Vòng đời Bài báo Khoa học
@@ -76,7 +77,7 @@ So với các thư viện quy mô lớn như **Scientific Agent Skills** (bản 
 | [`rk-idea`](skills/rk-idea/SKILL.md) | **02. Ý tưởng & Giả thuyết** | Đặt câu hỏi nghiên cứu, giả thuyết đối lập, tiêu chí bác bỏ | Ma trận Quyết định Làm / Dừng trước khi viết mã |
 | [`rk-method`](skills/rk-method/SKILL.md) | **03. Phương pháp & Giao thức** | Thiết kế thí nghiệm, đối chứng, phân tích công suất, ngân sách | Đóng băng giao thức (chống chỉnh sửa p-hacking sau thí nghiệm) |
 | [`rk-data`](skills/rk-data/SKILL.md) | **04. Dữ liệu & Phân tích** | Kiểm tra dữ liệu thô, phân tích thống kê, tạo đồ thị công bố | Bắt buộc chạy lại kiểm chứng trước khi đưa ra kết luận |
-| [`rk-write`](skills/rk-write/SKILL.md) | **05. Soạn thảo & Chỉnh sửa** | Viết bài có cấu trúc, mỗi đoạn một ý, phản hồi phản biện | Khớp 100% giữa kết luận và bằng chứng thực nghiệm |
+| [`rk-write`](skills/rk-write/SKILL.md) | **05. Soạn thảo & Chỉnh sửa** | Câu khẳng định trực tiếp, mỗi đoạn một ý, kiểm tra lối viết, phản hồi phản biện | Khớp 100% giữa kết luận và bằng chứng thực nghiệm |
 | [`rk-report`](skills/rk-report/SKILL.md) | **06. Phổ biến & Báo cáo** | Tóm tắt tiến độ, báo cáo tổng hợp, bài trình bày bảo vệ | Cổng báo cáo chuẩn mực (chỉ chứa kết luận đã kiểm chứng) |
 
 ### Phần 2: Mở rộng Chuyên ngành — 4 Skill theo Hướng nghiên cứu của Tác giả
@@ -88,7 +89,8 @@ So với các thư viện quy mô lớn như **Scientific Agent Skills** (bản 
 | [`rk-quantum`](skills/rk-quantum/SKILL.md) | Tính toán lượng tử | Mô phỏng mạch & Hamiltonian cục bộ, thuật toán biến phân | Mặc định mô phỏng cục bộ; chạy QPU phải duyệt ngân sách |
 | [`rk-quantum-network`](skills/rk-quantum-network/SKILL.md) | Mạng lượng tử | Phân phối liên đới lượng tử, bộ nhớ trạm lặp, định tuyến & lập lịch | Kiểm tra độ trung thực & thẩm định giao thức |
 | [`rk-ai`](skills/rk-ai/SKILL.md) | AI / Học máy | Chia tập train/val/test, kiểm tra rò rỉ dữ liệu, baseline & đánh giá | Chặn rò rỉ dữ liệu & kiểm tra tái lập seed |
-| [`rk-academic-visualize`](skills/rk-academic-visualize/SKILL.md) | Trực quan hóa & Slide học thuật | Minh họa khoa học chuẩn xác và slide thuyết trình trực quan, rõ nguồn gốc asset | Render & đối chiếu 5 tiêu chí trực quan; kiểm tra cấu trúc slide và credit |
+| [`rk-academic-visualize`](skills/rk-academic-visualize/SKILL.md) | Trực quan hóa & Slide học thuật | Hình có icon cho bài báo, slide, blog và slide thuyết trình bám nguồn | Ràng buộc hình theo nơi dùng; render và xem ảnh; kiểm tra cấu trúc slide |
+| [`rk-explain`](skills/rk-explain/SKILL.md) | Trang giải thích bài báo | Một bài báo thành một trang HTML: phương pháp, ví dụ tính tay, phần tương tác, kết quả, giới hạn, bài tập | Mọi con số truy về bài báo; kiểm tra trang rồi xem trên trình duyệt |
 
 ---
 
@@ -99,7 +101,7 @@ Các SOP Markdown cốt lõi chỉ cần agent tương thích. Kiểm tra bộ s
 | Công cụ | Phiên bản tối thiểu | Mục đích sử dụng | Mức độ cần thiết |
 |---|---|---|---|
 | **Python** | 3.9+ | Chạy test, kiểm tra OOXML và visual plan, làm sạch SVG, xác thực hash suite | **Cần cho các bước kiểm tra này** (chỉ dùng thư viện chuẩn; không cần pip package ngoài) |
-| **Pandoc** | 3.0+ | Biên dịch công thức LaTeX sang Office Math Markup Language (OMML `a14:m`) native cho slide | **Bắt buộc** khi dùng `rk-academic-visualize` để inject công thức toán (`inject-math.py`) |
+| **Pandoc** | 3.0+ | Biên dịch công thức LaTeX sang Office Math Markup Language (OMML `a14:m`) native cho slide, hoặc MathML | **Bắt buộc** khi dùng `rk-academic-visualize` để inject công thức toán (`inject-math.py`) và khi trang `rk-explain` có công thức |
 | **LaTeX / TikZ** | TeX Live 2022+ / MacTeX | Biên dịch mã nguồn TikZ `.tex` sang PDF vector | **Cần khi render TikZ trên máy**, tùy chọn với SOP cốt lõi |
 | **Công cụ render & xem ảnh** | Tùy định dạng | Chuyển PDF thành ảnh; render Mermaid/SVG, gồm SVG asset đã làm sạch; mở ảnh để kiểm tra | **Cần cho hình đã xác minh và asset SVG sang PNG**; tùy chọn với SOP cốt lõi |
 | **Git** | 2.30+ | Quản lý phiên bản bài báo và mã nguồn | **Bắt buộc** |
@@ -107,7 +109,7 @@ Các SOP Markdown cốt lõi chỉ cần agent tương thích. Kiểm tra bộ s
 
 Render bằng công cụ đúng định dạng, rồi mở ảnh raster để kiểm tra khoảng cách, dây nối, nhãn, khung bao và lề. Nếu chưa render hoặc chưa mở ảnh để kiểm tra được, ghi rõ hình chưa được xác minh. Lệnh dùng được trên các môi trường và các ngưỡng bố cục nằm trong [hướng dẫn minh họa](skills/rk-academic-visualize/references/illustration-guide.md). Xem [ảnh luồng hai pass và slide công thức native](https://research-kit.vinhnguyenthanh.com/roadmap#figure-layout) trong nhật ký cải tiến. Bấm thumbnail để mở ảnh đầy đủ ngay trong trang.
 
-Khi tạo deck slide mới, chạy `python3 skills/rk-academic-visualize/scripts/check-visual-plan.py slide-plan.json --require-visual` cùng bộ kiểm tra deck, thêm `--pictogram-review` để tìm sơ đồ vẫn chỉ gồm hộp chữ. Nếu có dùng asset bên ngoài, bổ sung `visual-ledger.json` trước `--require-visual`. Tham khảo [hướng dẫn visual asset](skills/rk-academic-visualize/references/visual-assets.md) về sáu bộ icon đã pin, cách đăng ký icon offline, kiểm tra bản quyền, ghi nhận credit và chuyển đổi SVG an toàn sang PNG. Với hình SVG, chạy `python3 skills/rk-academic-visualize/scripts/check-svg-layout.py figure.svg` trước khi mở ảnh render. Linter giúp rà soát mật độ chữ để tối ưu khả năng truyền đạt trực quan, đồng thời chấp nhận các slide thuần chữ có lý do xác đáng.
+Khi tạo deck slide mới, chạy `python3 skills/rk-academic-visualize/scripts/check-visual-plan.py slide-plan.json --require-visual` cùng bộ kiểm tra deck, thêm `--require-pictogram` để chặn sơ đồ chỉ gồm hộp chữ. Nếu có dùng asset bên ngoài, bổ sung `visual-ledger.json` trước `--require-visual`. Tham khảo [hướng dẫn visual asset](skills/rk-academic-visualize/references/visual-assets.md) về sáu bộ icon đã pin, cách đăng ký icon offline, kiểm tra bản quyền và chuyển đổi SVG an toàn sang PNG. Với hình SVG, chạy `python3 skills/rk-academic-visualize/scripts/check-svg-layout.py figure.svg --profile paper` (hoặc `paper-wide`, `slide`, `blog`) trước khi mở ảnh render. Linter giúp rà soát mật độ chữ để tối ưu khả năng truyền đạt trực quan, đồng thời chấp nhận các slide thuần chữ có lý do xác đáng.
 
 ### Lệnh Kiểm Tra Môi Trường
 
@@ -119,8 +121,10 @@ python3 scripts/check-suite.py
 # Kiểm tra Pandoc cho việc inject công thức toán
 pandoc --version
 
-# Chạy bộ test suite độc lập cho slide và toán học
+# Chạy test cho hình, lối viết và trang giải thích
 python3 -m unittest discover skills/rk-academic-visualize/scripts/tests
+python3 -m unittest discover skills/rk-write/scripts/tests
+python3 -m unittest discover skills/rk-explain/scripts/tests
 ```
 
 ---
@@ -222,7 +226,7 @@ Xem bản tương tác trên website: [Tài liệu](https://research-kit.vinhngu
 Nghiên cứu khoa học với AI agent hiện nay gặp phải nhiều vấn đề: context bị lãng phí nghiêm trọng, agent "ảo giác" khi tìm kiếm công cụ, và phụ thuộc vào các framework cứng nhắc. Research Kit được thiết kế để giải quyết trực tiếp các điểm nghẽn kiến trúc tồn tại ở các thư viện trước đó như **Scientific Agent Skills** (Kassis và cộng sự, 2026) và **Science Superpowers** (K-Dense-AI).
 
 <p align="center">
-  <img src="figures/human-agent-pipeline-vi.svg" alt="So sánh hai quy trình cộng tác: bộ skill tự do lớn (hơn 150 skill) khiến việc chọn skill và kiểm chứng khó, còn Research Kit (10 skill theo giai đoạn) giữ thực thi trong phạm vi và việc rà soát nhanh hơn." width="920">
+  <img src="figures/human-agent-pipeline-vi.svg" alt="So sánh hai quy trình cộng tác: bộ skill tự do lớn (hơn 150 skill) khiến việc chọn skill và kiểm chứng khó, còn Research Kit (11 skill theo giai đoạn) giữ thực thi trong phạm vi và việc rà soát nhanh hơn." width="920">
 </p>
 
 <p align="center">
@@ -231,9 +235,9 @@ Nghiên cứu khoa học với AI agent hiện nay gặp phải nhiều vấn đ
 
 ### Bảng So sánh Trực diện: Scientific Agent Skills (v2.65.0) & Science Superpowers vs. Research Kit
 
-| Tiêu chí so sánh | Scientific Agent Skills (v2.65.0, 163 Skill) & Công trình trước | Research Kit (10 Skill Tinh gọn) | Giá trị thực tiễn mang lại |
+| Tiêu chí so sánh | Scientific Agent Skills (v2.65.0, 163 Skill) & Công trình trước | Research Kit (11 Skill Tinh gọn) | Giá trị thực tiễn mang lại |
 | :--- | :--- | :--- | :--- |
-| **Cấu trúc danh mục** | **Scientific Agent Skills**: 163 skill vụn vặt, chồng chéo chức năng trên 16 lĩnh vực | **10 skill bao hàm trọn vòng đời nghiên cứu** | **Tinh gọn & thuận tiện**, loại bỏ hoàn toàn ma trận lựa chọn công cụ |
+| **Cấu trúc danh mục** | **Scientific Agent Skills**: 163 skill vụn vặt, chồng chéo chức năng trên 16 lĩnh vực | **11 skill bao hàm trọn vòng đời nghiên cứu** | **Tinh gọn & thuận tiện**, loại bỏ hoàn toàn ma trận lựa chọn công cụ |
 | **Độ tập trung nghiên cứu** | **Scientific Agent Skills**: Agent dễ lạc vào ma trận tìm kiếm và cài đặt giữa 163 ứng viên | **Điều hướng 1:1 theo từng giai đoạn chuẩn** | **Tập trung tối đa vào nghiên cứu & bài báo cốt lõi** |
 | **Context thường trực** | **Scientific Agent Skills**: Chiếm 14.246 token (7,12% cửa sổ context) ngay từ đầu | **Chỉ tốn ~1.000 token (<0,50% cửa sổ context)** | **Dành trọn >99,5% context** cho dữ liệu thực nghiệm & lập luận |
 | **Rủi ro vận hành** | **Scientific Agent Skills & Superpowers**: Phụ thuộc 105 script bên ngoài & hook mở phiên | **SOP Markdown + công cụ CLI kiểm tra và renderer đúng định dạng hình** | Công cụ kiểm tra được và cổng xác minh rõ ràng; SOP cốt lõi không thêm phụ thuộc bắt buộc |
@@ -244,7 +248,7 @@ Nghiên cứu khoa học với AI agent hiện nay gặp phải nhiều vấn đ
 #### 1. Tiết kiệm tối đa dung lượng context (chiếm dưới 0,50%)
 Theo [Đặc tả chuẩn Agent Skills](https://agentskills.io/specification), nền tảng agent nạp sẵn `name` và `description` của toàn bộ skill vào system prompt khi khởi động phiên.
 - **Mức chiếm dụng của Scientific Agent Skills (v2.65.0)**: 163 phần mô tả chiếm tới **14.246 token**—tương đương **7,12%** cửa sổ context 200.000 token trước khi agent đọc bất kỳ dòng dữ liệu nào (Kassis và cộng sự, 2026).
-- **Mức tiêu thụ tối ưu của Research Kit**: Đúng 10 skill tinh gọn với 2.335 ký tự và 327 từ, chiếm chưa tới **0,50%** (<1.000 token).
+- **Mức tiêu thụ tối ưu của Research Kit**: Đúng 11 skill tinh gọn với 2.782 ký tự và 387 từ, chiếm chưa tới **0,50%** (<1.000 token).
 - **Lợi ích thực tiễn**: Tiết kiệm hơn **13.000 token** trên mỗi lượt prompt, dành trọn không gian cho dữ liệu thực nghiệm, tài liệu học thuật và lập luận khoa học.
 
 #### 2. Định tuyến thông minh theo giai đoạn kế cận (Neighbor-Aware Routing)
@@ -307,10 +311,11 @@ Mỗi skill đều đi kèm tài liệu quy trình chi tiết (`references/`) v�
 | `rk-idea` | `references/framing.md`, `references/hypothesis-quality.md`, `references/rivals-and-falsification.md`, `references/biases-and-fallacies.md`<br>`assets/hypothesis-record.md`, `assets/rival-matrix.md` |
 | `rk-method` | `references/design-choice.md`, `references/power-and-precision.md`, `references/feasibility-and-freeze.md`<br>`assets/method-plan.md` |
 | `rk-data` | `references/inspect.md`, `references/test-choice.md`, `references/figures.md`, `references/anomalies-and-rerun.md`<br>`assets/analysis-record.md` |
-| `rk-write` | `references/claim-evidence.md`, `references/section-roles.md`, `references/paragraph-flow.md`, `references/review-and-response.md`<br>`assets/claim-evidence-record.md` |
+| `rk-write` | `references/claim-evidence.md`, `references/section-roles.md`, `references/paragraph-flow.md`, `references/review-and-response.md`, `references/writing-style.md`<br>`assets/claim-evidence-record.md`<br>`scripts/check-prose.py` |
 | `rk-report` | `references/report-gate.md`<br>`assets/report-record.md` |
 | `rk-quantum` | `references/model-checks.md`, `references/execution-boundary.md`<br>`assets/quantum-run-record.md` |
 | `rk-ai` | `references/leakage-and-splits.md`, `references/evaluation.md`<br>`assets/ml-eval-record.md` |
+| `rk-explain` | `references/page-structure.md`, `references/explanation-style.md`<br>`assets/explainer-template.html`, `assets/explain-record.md`, `assets/example/`<br>`scripts/build-page.py`, `scripts/check-page.py` |
 
 *(Ghi chú: `rk-quantum-network` là một skill đặc tả khép kín, không có thư mục `references/` riêng. `skills/rk-academic-visualize` đóng gói ngữ pháp minh họa khoa học và slide flipbook kiểu Harvard CS cùng bộ công cụ chèn toán OMML, PowerPoint Morph, công cụ icon mở đã pin, kiểm tra chồng chéo/khoảng cách/mũi tên/tương phản và test suite kiểm định chuẩn học thuật).*
 
@@ -326,4 +331,4 @@ Research Kit chắt lọc các phương pháp luận khoa học đã được ki
 | **[Science Superpowers](https://github.com/K-Dense-AI/science-superpowers)** | Commit [`0374bdf`](https://github.com/K-Dense-AI/science-superpowers/commit/0374bdf) | Áp đặt "Luật thép" bắt buộc pre-registration cho mọi thứ; script tự động đóng băng git commit; hook mở phiên ngầm; ép buộc thư mục `docs/science-superpowers/`. | Chuỗi kiểm soát chất lượng: đặt câu hỏi, khóa biên tìm kiếm, thiết kế giao thức, xử lý số liệu bất thường và chạy lại kiểm chứng trước khi kết luận. | Giữ trọn các bước kiểm chứng thực nghiệm mà không áp đặt: pre-registration là lựa chọn cho thử nghiệm khẳng định; 0 hook/commit tự động; người dùng sở hữu cấu trúc thư mục. |
 | **[Research Paper Writing Skills](https://github.com/Master-cai/Research-Paper-Writing-Skills)** | Commit [`77e7c2c`](https://github.com/Master-cai/Research-Paper-Writing-Skills/commit/77e7c2c) | Một skill đơn lẻ gắn chặt với khung mẫu bài báo học máy ML/CV/NLP; thiếu các kiểm tra thực nghiệm cho các ngành đặc thù khác. | Kỷ luật viết bài khoa học: mỗi đoạn một ý cốt lõi, khớp 100% giữa kết luận và bằng chứng thực nghiệm, quy trình giải trình phản biện chuẩn. | Tách thành `rk-write` dùng cho soạn thảo bài báo khoa học tổng quát; các kiểm định thực nghiệm chuyên ngành chuyển giao cho các module chuyên biệt (`rk-quantum`, `rk-ai`,...). |
 | **[NVIDIA Skills](https://github.com/NVIDIA/skills)** | Commit [`d8519c5`](https://github.com/NVIDIA/skills/commit/d8519c5) | Danh mục sản phẩm lớn đặc thù của hãng với câu lệnh CLI tĩnh và nguy cơ phát sinh chi phí ngoài ý muốn trên backend QPU đám mây. | Ranh giới thực thi an toàn nghiêm ngặt: mặc định mô phỏng cục bộ; chạy trên phần cứng QPU vật lý bắt buộc phải có sự phê duyệt rõ ràng. | Tích hợp mặc định mô phỏng cục bộ an toàn vào `rk-quantum` và tra cứu tài liệu CUDA-Q trực tuyến; chạy QPU trả phí bắt buộc phải được người dùng phê duyệt ngân sách. |
-| **[Đặc tả Agent Skills](https://agentskills.io/specification)** | Bản 1/10/2026 | Danh mục skill chưa chọn lọc dễ làm tràn cửa sổ context thường trực của client khi khởi tạo phiên làm việc. | Cấu trúc module chuẩn hóa: một thư mục, một file `SKILL.md`, `name` và `description` nạp trước ở mức siêu nhẹ, nạp động tài nguyên khi cần. | Giới hạn nghiêm ngặt ở 10 skill với metadata cực nhẹ (~100 token/skill), tuân thủ 100% đặc tả chuẩn và giữ mức chiếm dụng <0,50% context. |
+| **[Đặc tả Agent Skills](https://agentskills.io/specification)** | Bản 1/10/2026 | Danh mục skill chưa chọn lọc dễ làm tràn cửa sổ context thường trực của client khi khởi tạo phiên làm việc. | Cấu trúc module chuẩn hóa: một thư mục, một file `SKILL.md`, `name` và `description` nạp trước ở mức siêu nhẹ, nạp động tài nguyên khi cần. | Giới hạn nghiêm ngặt ở 11 skill với metadata cực nhẹ (~100 token/skill), tuân thủ 100% đặc tả chuẩn và giữ mức chiếm dụng <0,50% context. |

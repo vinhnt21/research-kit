@@ -4,7 +4,7 @@ description: "Write a progress report, result briefing, or research talk from ve
 license: Apache-2.0
 metadata:
   author: vinhnt
-  version: "2.0.0"
+  version: "2.1.0"
   stage: "06-outputs"
 ---
 
@@ -39,10 +39,12 @@ A briefing uses the working language. Numbers, units, and paths stay as they wer
 
 Open with four items, in this order:
 
-1. Question the work addressed.
+1. Objective the work addressed, written as a statement.
 2. Evidence scope: what was measured, on which material, and what was left out.
 3. Decision the evidence supports.
 4. Uncertainty, including a negative or indeterminate outcome that changes the decision.
+
+Write in direct declarative sentences: result first, then its evidence and limit. Do not open a segment or heading with a rhetorical question.
 
 State only numbers the gate regenerated. If the outputs include an interval or other spread, report it with the point value. Do not replace a missing spread with a rounded impression.
 

@@ -76,6 +76,51 @@ class SvgLayoutTests(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.assertTrue(any("no pictogram" in w for w in result["warnings"]))
 
+    ICON = '<svg class="rkv-icon" x="{x}" y="{y}" width="{s}" height="{s}" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/></svg>'
+
+    def flow(self, icon_b=True, label_b="Model", size=26, extra="", icon=60, cls=""):
+        return (CARD_A + CARD_B.replace("/>", f' class="{cls}"/>') + ARROW + self.ICON.format(x=110, y=104, s=icon)
+                + (self.ICON.format(x=410, y=104, s=icon) if icon_b else "")
+                + f'<text x="140" y="190" font-size="{size}" text-anchor="middle">Dataset</text>'
+                + f'<text x="440" y="190" font-size="{size}" text-anchor="middle">{label_b}</text>' + extra)
+
+    def test_profile_accepts_icon_led_flow(self):
+        for profile in ("paper", "paper-wide", "slide", "blog"):
+            self.assertEqual([], run(self.flow(), profile=profile)["errors"], profile)
+
+    def test_profile_requires_icon_unless_plain_or_chart(self):
+        self.assertTrue(any("no pictogram" in e for e in run(self.flow(icon_b=False), profile="blog")["errors"]))
+        self.assertTrue(run(self.flow(icon_b=False, cls="rkv-plain"), profile="blog")["ok"])
+        self.assertTrue(run(self.flow(icon_b=False), profile="blog", chart=True)["ok"])
+        self.assertTrue(run(self.flow(icon_b=False))["ok"], "rules apply only with a profile")
+
+    def test_profile_checks_final_size(self):
+        self.assertTrue(any("below 7 pt" in e for e in run(self.flow(size=20), profile="paper")["errors"]))
+        self.assertTrue(run(self.flow(size=20), profile="paper", final_width=layout.parse_width("183mm"))["ok"])
+        self.assertTrue(any("icon" in e and "minimum" in e for e in run(self.flow(icon=20), profile="paper")["errors"]))
+
+    def test_profile_limits_words_with_vietnamese_allowance(self):
+        words = '<text x="20" y="40" font-size="15">{}</text>'
+        english = run(self.flow(extra=words.format(" ".join(["word"] * 40))), profile="slide")
+        self.assertTrue(any("budget of 35" in e for e in english["errors"]))
+        vietnamese = run(self.flow(extra=words.format(" ".join(["dữ"] * 40))), profile="slide")
+        self.assertFalse(any("budget" in e for e in vietnamese["errors"]))
+
+    def test_profile_rejects_drawn_icon_credit(self):
+        result = run(self.flow(extra='<text x="20" y="40" font-size="26">Icons: Tabler, MIT</text>'), profile="blog")
+        self.assertTrue(any("icon credit" in e for e in result["errors"]))
+
+    def test_profile_warns_about_unpainted_icon(self):
+        bare = run(self.flow(), profile="blog")
+        self.assertTrue(any("solid black" in w for w in bare["warnings"]))
+        painted = run(self.flow().replace('class="rkv-icon"', 'class="rkv-icon" fill="none" stroke="#123B70"'), profile="blog")
+        self.assertEqual([], painted["warnings"])
+
+    def test_width_units(self):
+        self.assertAlmostEqual(252.28, layout.parse_width("89mm"), places=2)
+        with self.assertRaises(layout.argparse.ArgumentTypeError):
+            layout.parse_width("89")
+
     def test_path_parser_handles_relative_commands(self):
         self.assertEqual([[(10.0, 10.0), (30.0, 10.0), (30.0, 40.0)]], layout.path_points("m10 10 h20 v30"))
 

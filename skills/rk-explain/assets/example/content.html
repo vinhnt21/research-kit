@@ -1,0 +1,83 @@
+<!-- Runnable example of every page component. The study and all numbers are invented. -->
+<p class="kicker">Component example · invented study</p>
+<h1>A second test removes most false alarms from a screening program</h1>
+<p>This page explains an invented study so that each page component can be seen working. A real page replaces every sentence, number, and figure with content traced to the paper.</p>
+<p>The study screens 1,000 people for a condition that 100 of them have. A quick test finds most cases but also flags many healthy people. The authors add a second test for flagged people only.</p>
+<div class="box"><p><strong>After reading</strong>, you can define precision and recall, compute both by hand, explain why the second test raises precision, and state what the study does not show.</p></div>
+
+<section data-part="summary">
+<h2 id="summary">The paper in one minute</h2>
+<p><strong>Problem.</strong> The quick test produces twice as many false alarms as true detections.</p>
+<p><strong>Objective.</strong> The study measures how much a second test improves the final list, and how many cases it loses.</p>
+<ol>
+<li><strong>Precision rises from 0.33 to 0.82.</strong> Most people on the final list have the condition.</li>
+<li><strong>Recall falls from 0.90 to 0.81.</strong> The second test misses 9 cases that the quick test had found.</li>
+</ol>
+<figure data-figure="overview"><strong>Only flagged people take the second test.</strong> Each block links to the section that explains it. Orange marks the step the study adds.</figure>
+</section>
+
+<section data-part="problem">
+<h2 id="problem">The problem: a good test can still give a poor list</h2>
+<p>The quick test finds 90% of cases and wrongly flags 20% of healthy people. Healthy people outnumber cases nine to one, so a small error rate among them produces many false alarms.</p>
+<div class="box"><p><strong>Definition 1 (Precision and recall).</strong> <em>Precision</em> is the share of flagged people who have the condition. <em>Recall</em> is the share of cases that the test flags.</p></div>
+<div class="table"><table>
+<thead><tr><th>Group</th><th>People</th><th>Flagged by the quick test</th></tr></thead>
+<tbody><tr><td>Cases</td><td class="num">100</td><td class="num">90</td></tr><tr><td>Healthy</td><td class="num">900</td><td class="num">180</td></tr></tbody>
+</table></div>
+</section>
+
+<section data-part="method">
+<h2 id="method">The method: test the flagged people again</h2>
+<h3>Idea</h3>
+<p>The second test sees a different population. Among flagged people, cases make up one third instead of one tenth, so the same kind of test gives a much cleaner answer.</p>
+<figure data-figure="counts"><strong>The second test removes 162 of 180 false alarms and 9 of 90 true detections.</strong> Percentages on the arrows give the share of each group that is flagged.</figure>
+<h3>Formula</h3>
+<div class="box"><p><strong>Formula 1 (Precision).</strong></p>
+$$P=\frac{TP}{TP+FP},\qquad R=\frac{TP}{TP+FN}.$$
+<p>$TP$: cases flagged. $FP$: healthy people flagged. $FN$: cases missed. Precision looks along the list, and recall looks along the cases.</p></div>
+<div data-kind="worked-example">
+<h3>Worked example</h3>
+<p>After the quick test, $TP=90$ and $FP=180$, so $P=90/270\approx0.33$. After the second test, $TP=81$ and $FP=18$, so</p>
+$$P=\frac{81}{81+18}\approx0.82,\qquad R=\frac{81}{100}=0.81.$$
+</div>
+<h3>Change the base rate</h3>
+<p>Move the slider to change how common the condition is. The two tests keep the same error rates.</p>
+<div class="lab">
+<label for="rate">People with the condition: <output id="rate-value"></output></label>
+<input type="range" id="rate" min="1" max="50" value="10">
+<div id="rate-bars"></div>
+<p id="rate-text" aria-live="polite"></p>
+</div>
+</section>
+
+<section data-part="results">
+<h2 id="results">The results: a cleaner list with a measured cost</h2>
+<figure data-figure="results"><strong>The second test raises precision by 0.48 and lowers recall by 0.09.</strong> Open circles show the quick test, and filled circles show both tests.</figure>
+<p>The gain comes from the healthy group. The second test clears 90% of the 180 false alarms, while it clears only 10% of the 90 true detections.</p>
+<div class="box caution"><p><strong>Limit of this result.</strong> The calculation assumes that the two tests make independent errors. A person who confuses the first test may also confuse the second, and precision would then rise less.</p></div>
+</section>
+
+<section data-part="limits">
+<h2 id="limits">What the study does not claim</h2>
+<ul>
+<li><strong>It does not claim that two tests are better for every use.</strong> A program that must not miss a case may prefer the quick test alone.</li>
+<li><strong>It does not measure correlated errors.</strong> Independence is an assumption, not a finding.</li>
+</ul>
+</section>
+
+<section>
+<h2 id="exercises">Exercises</h2>
+<ol>
+<li>Compute the precision of the quick test when 50 of 1,000 people have the condition.
+<details><summary>Solution</summary><p>$TP=45$ and $FP=190$, so $P=45/235\approx0.19$. A rarer condition lowers precision.</p></details></li>
+</ol>
+</section>
+
+<section data-part="sources">
+<h2 id="sources">Glossary and sources</h2>
+<div class="table"><table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody><tr><td>False alarm</td><td>A healthy person whom the test flags</td></tr><tr><td>Base rate</td><td>The share of people who have the condition</td></tr></tbody>
+</table></div>
+<p class="muted">All numbers on this example page are invented. A real page names the paper, its version, and the tables and figures it used here.</p>
+</section>

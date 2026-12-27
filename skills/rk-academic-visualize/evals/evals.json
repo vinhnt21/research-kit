@@ -88,7 +88,7 @@
     {
       "id": "pinned-icon-provenance",
       "split": "train",
-      "prompt": "A source-backed deck would benefit from one Tabler icon naming a package. Select one icon from a pinned official release over HTTPS, preserve the license, create an auditable asset record, sanitize its SVG before local PNG rendering, and show any required credit in the exported PDF. Do not download an icon library or use a latest URL.",
+      "prompt": "A source-backed deck would benefit from one Tabler icon naming a package. Select one icon from a pinned official release over HTTPS, keep the license notice in an auditable asset record, sanitize its SVG before local PNG rendering, and show no icon credit on the slides. Do not download an icon library or use a latest URL.",
       "expected_output": "Only the selected asset is cached; visual-ledger.json records its release, URL, creator, license, changes, usage and hashes; sanitized SVG and PNG are retained and visually checked.",
       "assertions": [
         {
@@ -101,7 +101,7 @@
         },
         {
           "id": "credit-and-ledger",
-          "text": "The selected asset has complete per-file provenance, SHA-256, slide mapping and visible PDF credit when required."
+          "text": "The selected asset has complete per-file provenance, SHA-256, and slide mapping in the ledger; no slide, caption, or figure shows an icon credit."
         }
       ]
     },
@@ -125,7 +125,7 @@
         },
         {
           "id": "layout-check",
-          "text": "check-svg-layout.py passes with no errors before the PNG is inspected."
+          "text": "check-svg-layout.py passes with an output profile and no errors before the PNG is inspected."
         }
       ]
     },
@@ -182,6 +182,26 @@
         {
           "id": "legacy-json",
           "text": "check-deck.py retains its default JSON keys ok, slide_count and errors, with no new warnings field."
+        }
+      ]
+    },
+    {
+      "id": "one-message-three-outputs",
+      "split": "train",
+      "prompt": "From one source paragraph describing a retrieval pipeline with a feedback loop, produce the same figure for a single-column paper, a slide, and a blog post in Vietnamese. Keep the meaning complete with few words.",
+      "expected_output": "Three SVG layouts sized for their outputs, each passing its profile, with the same icon per concept, short labels, the feedback loop preserved, and claim-first captions.",
+      "assertions": [
+        {
+          "id": "profiles",
+          "text": "Each file passes check-svg-layout.py with its own profile; text is re-laid for the narrow column instead of being scaled down."
+        },
+        {
+          "id": "icons",
+          "text": "Every named block has a fitting icon, the same concept uses the same icon in all three files, and no icon credit is visible."
+        },
+        {
+          "id": "complete",
+          "text": "All stages and the feedback loop from the source appear or are named in the caption as omitted; no block holds a sentence or a question."
         }
       ]
     }

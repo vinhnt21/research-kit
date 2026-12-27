@@ -203,7 +203,7 @@ const llms = [
   '',
   `> ${routeMeta.home.description}`,
   '',
-  `Research Kit is an Apache-2.0 suite of procedural skills (SKILL.md files) for AI coding agents. Six core skills follow the paper lifecycle (rk-survey, rk-idea, rk-method, rk-data, rk-write, rk-report) and four modules extend it (rk-ai, rk-quantum, rk-quantum-network, rk-academic-visualize). Install with \`npx skills add vinhnt21/research-kit\`. Source: ${REPO_URL}`,
+  `Research Kit is an Apache-2.0 suite of procedural skills (SKILL.md files) for AI coding agents. Six core skills follow the paper lifecycle (rk-survey, rk-idea, rk-method, rk-data, rk-write, rk-report) and five modules extend it (rk-ai, rk-quantum, rk-quantum-network, rk-academic-visualize, rk-explain). Install with \`npx skills add vinhnt21/research-kit\`. Source: ${REPO_URL}`,
   '',
   '## Docs',
   '',

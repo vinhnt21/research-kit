@@ -105,7 +105,7 @@ export default function DocsPage({ t, lang }) {
       })),
     },
     {
-      label: isVI ? '4 Module chuyên ngành' : '4 Domain Modules',
+      label: isVI ? '5 Module mở rộng' : '5 Extension Modules',
       items: d.domainSkills.items.map((sk) => ({
         id: `skill-${sk.id}`,
         label: sk.id,

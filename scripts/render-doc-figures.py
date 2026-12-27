@@ -121,16 +121,18 @@ WORKFLOW_TEX = {
   \draw[->, very thick, paperblue] (s4) -- (s5);
   \draw[->, very thick, paperblue] (s5) -- (s6);
 
-  % 4 Specialist modules placed under s2, s3, s4, s6
+  % 5 modules placed under s2 to s6
   \node[specialist, below=1.2cm of s2] (e1) {\textbf{Quantum Computing}\\\texttt{\footnotesize rk-quantum}\\[2pt]\tiny Local simulation; QPU by approval};
   \node[specialist, below=1.2cm of s3] (e2) {\textbf{Quantum Networks}\\\texttt{\footnotesize rk-quantum-network}\\[2pt]\tiny Entanglement routing checks};
   \node[specialist, below=1.2cm of s4] (e3) {\textbf{AI / ML Evaluation}\\\texttt{\footnotesize rk-ai}\\[2pt]\tiny Leakage and baseline checks};
   \node[specialist, below=1.2cm of s6] (e4) {\textbf{Academic Visualization}\\\texttt{\footnotesize rk-academic-visualize}\\[2pt]\tiny Diagrams \& deck checks};
+  \node[specialist, below=1.2cm of s5] (e5) {\textbf{Paper Explainer}\\\texttt{\footnotesize rk-explain}\\[2pt]\tiny One checked HTML page};
 
   \draw[->, thick, dashed, draw=navy!60] (e1.north) to[out=60, in=-120] (s3.south west);
   \draw[->, thick, dashed, draw=navy!60] (e2.north) -- (s3.south);
   \draw[->, thick, dashed, draw=navy!60] (e3.north) -- (s4.south);
   \draw[->, thick, dashed, draw=navy!60] (e4.north) -- (s6.south);
+  \draw[->, thick, dashed, draw=navy!60] (e5.north) to[out=60, in=-120] (s6.south west);
 
   % Side Labels
   \node[font=\scriptsize\bfseries, text=navy!80, anchor=east, align=right] at ($(s1.west)+(-0.3,0)$) {Core Research\\Workflow};
@@ -194,16 +196,18 @@ WORKFLOW_TEX = {
   \draw[->, very thick, paperblue] (s4) -- (s5);
   \draw[->, very thick, paperblue] (s5) -- (s6);
 
-  % 4 Specialist modules placed under s2, s3, s4, s6
+  % 5 modules placed under s2 to s6
   \node[specialist, below=1.2cm of s2] (e1) {\textbf{Tính toán lượng tử}\\\texttt{\footnotesize rk-quantum}\\[2pt]\tiny Mô phỏng tại máy; phần cứng cần duyệt};
   \node[specialist, below=1.2cm of s3] (e2) {\textbf{Mạng lượng tử}\\\texttt{\footnotesize rk-quantum-network}\\[2pt]\tiny Kiểm tra đường truyền liên đới};
   \node[specialist, below=1.2cm of s4] (e3) {\textbf{Đánh giá AI/ML}\\\texttt{\footnotesize rk-ai}\\[2pt]\tiny Kiểm tra rò rỉ dữ liệu};
   \node[specialist, below=1.2cm of s6] (e4) {\textbf{Trực quan \& Slide}\\\texttt{\footnotesize rk-academic-visualize}\\[2pt]\tiny Hình minh họa \& cấu trúc slide};
+  \node[specialist, below=1.2cm of s5] (e5) {\textbf{Giải thích bài báo}\\\texttt{\footnotesize rk-explain}\\[2pt]\tiny Một trang HTML đã kiểm};
 
   \draw[->, thick, dashed, draw=navy!60] (e1.north) to[out=60, in=-120] (s3.south west);
   \draw[->, thick, dashed, draw=navy!60] (e2.north) -- (s3.south);
   \draw[->, thick, dashed, draw=navy!60] (e3.north) -- (s4.south);
   \draw[->, thick, dashed, draw=navy!60] (e4.north) -- (s6.south);
+  \draw[->, thick, dashed, draw=navy!60] (e5.north) to[out=60, in=-120] (s6.south west);
 
   % Side Labels
   \node[font=\scriptsize\bfseries, text=navy!80, anchor=east, align=right] at ($(s1.west)+(-0.3,0)$) {Quy trình nghiên cứu\\cốt lõi};
@@ -439,7 +443,7 @@ CONTEXT_TEX = {
   \node[anchor=west, font=\footnotesize\bfseries, text=navy] at ({7.123*\xscale + 0.2}, 1.8) {Uses 7.12\% of context (14,246 tokens)};
 
   % Bar 2: Research Kit (0.49%)
-  \node[anchor=east, font=\small\bfseries, text=tealblue] at (-0.35, 0.7) {Research Kit -- 10 research skills};
+  \node[anchor=east, font=\small\bfseries, text=tealblue] at (-0.35, 0.7) {Research Kit -- 11 research skills};
   \fill[tealblue!85, rounded corners=3pt] (0, 0.35) rectangle ({0.49*\xscale}, 1.05);
   \node[anchor=west, font=\footnotesize\bfseries, text=tealblue] at ({0.49*\xscale + 0.2}, 0.7) {Uses $<$0.50\% of context ($\sim$1,000 tokens)};
 
@@ -477,7 +481,7 @@ CONTEXT_TEX = {
   \node[anchor=west, font=\footnotesize\bfseries, text=navy] at ({7.123*\xscale + 0.2}, 1.8) {Chiếm 7,12\% context (14.246 token)};
 
   % Bar 2: Research Kit (0.49%)
-  \node[anchor=east, font=\small\bfseries, text=tealblue] at (-0.35, 0.7) {Research Kit -- 10 skill nghiên cứu};
+  \node[anchor=east, font=\small\bfseries, text=tealblue] at (-0.35, 0.7) {Research Kit -- 11 skill nghiên cứu};
   \fill[tealblue!85, rounded corners=3pt] (0, 0.35) rectangle ({0.49*\xscale}, 1.05);
   \node[anchor=west, font=\footnotesize\bfseries, text=tealblue] at ({0.49*\xscale + 0.2}, 0.7) {Chiếm $<$0,50\% context ($\sim$1.000 token)};
 
@@ -612,10 +616,10 @@ HUMAN_AGENT_PIPELINE_TEX = {
 
 
   % =========================================================================
-  % ROW 2: RESEARCH KIT (10 SKILLS) - LEAN, STAGE-BASED & EASY TO AUDIT
+  % ROW 2: RESEARCH KIT (11 SKILLS) - LEAN, STAGE-BASED & EASY TO AUDIT
   % =========================================================================
   \node[anchor=west, font=\footnotesize\bfseries, fill=greenbg, draw=green!60, rounded corners=4pt, inner sep=4pt, text=green!80!black] at (-12.8, -0.9)
-    {[V] PIPELINE 2: RESEARCH KIT (10 SKILLS) $\rightarrow$ STAGE-GATED ROUTING \& EASY VERIFICATION};
+    {[V] PIPELINE 2: RESEARCH KIT (11 SKILLS) $\rightarrow$ STAGE-GATED ROUTING \& EASY VERIFICATION};
 
   % 2.1 Researcher 2
   \node[card2] (human2) at (-10.5, -3.2) {};
@@ -638,8 +642,8 @@ HUMAN_AGENT_PIPELINE_TEX = {
     \draw[draw=blue, fill=blue!40, rounded corners=1.5pt, line width=0.9pt] (-0.26, 0.14) rectangle (0.26, 0.26);
   \end{scope}
   \node[anchor=north, align=center, text=navy] at ($(skill2.north)+(0, -0.98)$) {
-    \textbf{\small RESEARCH KIT (10 SKILLS)}\\[6pt]
-    \footnotesize $\bullet$ 10 skills mapped to 6 stages\\[3pt]
+    \textbf{\small RESEARCH KIT (11 SKILLS)}\\[6pt]
+    \footnotesize $\bullet$ 11 skills mapped to 6 stages\\[3pt]
     \footnotesize $\bullet$ Strict bounds: Survey $\rightarrow$ Report\\[3pt]
     \footnotesize $\bullet$ \textcolor{green!80!black}{\textbf{Lean: consumes $<$0.5\% context}}
   };
@@ -822,10 +826,10 @@ HUMAN_AGENT_PIPELINE_TEX = {
 
 
   % =========================================================================
-  % ROW 2: RESEARCH KIT (10 SKILL) - TINH GỌN, THEO GIAI ĐOẠN & DỄ REVIEW
+  % ROW 2: RESEARCH KIT (11 SKILL) - TINH GỌN, THEO GIAI ĐOẠN & DỄ REVIEW
   % =========================================================================
   \node[anchor=west, font=\footnotesize\bfseries, fill=greenbg, draw=green!60, rounded corners=4pt, inner sep=4pt, text=green!80!black] at (-12.8, -0.9)
-    {[V] QUY TRÌNH 2: RESEARCH KIT (10 SKILL) $\rightarrow$ CHỌN THEO GIAI ĐOẠN \& DỄ KIỂM TRA};
+    {[V] QUY TRÌNH 2: RESEARCH KIT (11 SKILL) $\rightarrow$ CHỌN THEO GIAI ĐOẠN \& DỄ KIỂM TRA};
 
   % 2.1 Researcher 2
   \node[card2] (human2) at (-10.5, -3.2) {};
@@ -848,8 +852,8 @@ HUMAN_AGENT_PIPELINE_TEX = {
     \draw[draw=blue, fill=blue!40, rounded corners=1.5pt, line width=0.9pt] (-0.26, 0.14) rectangle (0.26, 0.26);
   \end{scope}
   \node[anchor=north, align=center, text=navy] at ($(skill2.north)+(0, -0.98)$) {
-    \textbf{\small RESEARCH KIT (10 SKILL)}\\[6pt]
-    \footnotesize $\bullet$ 10 skill chia theo 6 giai đoạn\\[3pt]
+    \textbf{\small RESEARCH KIT (11 SKILL)}\\[6pt]
+    \footnotesize $\bullet$ 11 skill chia theo 6 giai đoạn\\[3pt]
     \footnotesize $\bullet$ Ranh giới rõ: Khảo sát $\rightarrow$ Báo cáo\\[3pt]
     \footnotesize $\bullet$ \textcolor{green!80!black}{\textbf{Tiết kiệm: tốn $<$0,5\% context}}
   };

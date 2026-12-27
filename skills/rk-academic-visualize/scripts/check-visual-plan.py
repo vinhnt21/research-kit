@@ -15,9 +15,11 @@ from urllib.parse import urlparse
 
 VISUAL_TYPES = {"diagram", "chart", "table", "icon", "image", "illustration", "equation", "code", "mockup", "none"}
 BODY_KINDS = {"content", "recap"}
+# These licenses ask for a retained notice, not a credit on the slide; the ledger keeps it.
+NO_VISIBLE_CREDIT = {"MIT", "ISC", "Apache-2.0"}
 REQUIRED_ASSET_FIELDS = (
     "source_url", "creator", "license", "license_url", "version_or_accessed",
-    "changes", "credit_line", "local_path", "sha256", "format",
+    "changes", "local_path", "sha256", "format",
 )
 HEX_SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 NPM_CDN = re.compile(r"https://(?:cdn\.jsdelivr\.net/npm|unpkg\.com)/((?:@[^/@]+/)?[^/@]+)(?:@([^/]+))?/")
@@ -133,6 +135,8 @@ def check_ledger(ledger: object, base: Path, refs: dict[str, set[int]], errors: 
         for field in REQUIRED_ASSET_FIELDS:
             if not nonempty(asset.get(field)):
                 errors.append(f"{label}: {field} is required.")
+        if asset.get("license") not in NO_VISIBLE_CREDIT and not nonempty(asset.get("credit_line")):
+            errors.append(f"{label}: credit_line is required for license {asset.get('license')!r}.")
         for field in ("source_url", "license_url"):
             if not https_url(asset.get(field)):
                 errors.append(f"{label}: {field} must be an HTTPS URL without credentials.")
@@ -162,7 +166,7 @@ def check_ledger(ledger: object, base: Path, refs: dict[str, set[int]], errors: 
 
 
 def check_visuals(plan: object, require_visual: bool, ledger: object | None, base: Path,
-                  pictogram_review: bool = False) -> dict:
+                  pictogram_review: bool = False, require_pictogram: bool = False) -> dict:
     errors: list[str] = []
     warnings: list[str] = []
     if not isinstance(plan, dict) or not isinstance(plan.get("slides"), list):
@@ -209,12 +213,13 @@ def check_visuals(plan: object, require_visual: bool, ledger: object | None, bas
             errors.append(f"{label}: visual.pictograms must be an array of nonempty strings.")
             pictograms = []
         if (
-            pictogram_review and kind in BODY_KINDS and visual_type in PICTOGRAM_TYPES
+            (pictogram_review or require_pictogram) and kind in BODY_KINDS and visual_type in PICTOGRAM_TYPES
             and not visual.get("asset_ids") and not pictograms
+            and not nonempty(visual.get("pictogram_reason"))
         ):
-            warnings.append(
+            (errors if require_pictogram else warnings).append(
                 f"{label}: {visual_type} declares no pictogram; check it is not only boxes of text, "
-                "or list its icons/glyphs in visual.pictograms."
+                "list its icons in visual.pictograms, or give visual.pictogram_reason."
             )
         asset_ids = visual.get("asset_ids", [])
         if not isinstance(asset_ids, list) or any(not nonempty(a) for a in asset_ids):
@@ -244,6 +249,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--require-visual", action="store_true", help="Require visual decisions on new content/recap slides")
     parser.add_argument("--pictogram-review", action="store_true",
                         help="Warn when a diagram/illustration/mockup declares no icon or glyph")
+    parser.add_argument("--require-pictogram", action="store_true",
+                        help="Fail when a diagram/illustration/mockup has neither icons nor a pictogram_reason")
     parser.add_argument("--json", action="store_true", help="Print structured result")
     args = parser.parse_args(argv)
     try:
@@ -253,7 +260,8 @@ def main(argv: list[str] | None = None) -> int:
         result = {"ok": False, "slide_count": 0, "errors": [f"Cannot read input JSON: {exc}."], "warnings": []}
     else:
         result = check_visuals(plan, args.require_visual, ledger,
-                               args.ledger.parent if args.ledger else args.plan.parent, args.pictogram_review)
+                               args.ledger.parent if args.ledger else args.plan.parent, args.pictogram_review,
+                               args.require_pictogram)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:

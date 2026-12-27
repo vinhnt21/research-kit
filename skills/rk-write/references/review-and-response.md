@@ -30,7 +30,7 @@ Agree or refuse only after that check. If the point is wrong for this paper, the
 
 ## Write the reply
 
-For each comment, write four parts:
+For each comment, open with the decision in one sentence ("We corrected Table 2"), in the style of [writing-style.md](writing-style.md). Then write four parts:
 
 1. The point, restated.
 2. The class: fatal flaw, fixable gap, missing evidence, or style preference.

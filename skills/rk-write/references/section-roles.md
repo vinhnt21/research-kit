@@ -6,15 +6,15 @@ When a venue is in scope, that venue's current instructions win over every job b
 
 ## Abstract
 
-The job is to tell a reader who may stop here the question, the procedure that was used, the result that was obtained, and a conclusion no stronger than that result.
+The job is to tell a reader who may stop here the objective, the procedure that was used, the result that was obtained, and a conclusion no stronger than that result. State each as a declarative sentence.
 
 Write the abstract after the results text exists. Every number uses the same definition, unit, and analysis set as the results. Leave out a comparison, a mechanism, or a scope the results do not show. The venue chooses structured or prose form, length, and headings.
 
 ## Introduction
 
-The job is to move from checked context to this paper's question.
+The job is to move from checked context to this paper's objective.
 
-State what the opened sources establish, what remains uncertain, and the gap this paper addresses. Close on the question, objective, or prespecified hypothesis. Announce a finding only when the results contain it. A claim that prior work is absent needs sources checked for this paper.
+State what the opened sources establish, what remains uncertain, and the gap this paper addresses. Close on the objective or prespecified hypothesis as a statement ("This paper tests whether …"), not as a question to the reader. Announce a finding only when the results contain it. A claim that prior work is absent needs sources checked for this paper.
 
 ## Related work
 
@@ -34,13 +34,13 @@ Running a new analysis is outside this skill. Describe the run that already exis
 
 The job is to report what was observed or estimated, in the order of the questions the paper declared.
 
-Give units, denominators or sample sizes, and uncertainty when the result has them. Keep negative, null, and inconclusive findings that belong to the study record. Keep confirmatory, exploratory, and descriptive results distinct. State the result, then the interpretation, unless the venue combines those jobs.
+Give units, denominators or sample sizes, and uncertainty when the result has them. Keep negative, null, and inconclusive findings that belong to the study record. Keep confirmatory, exploratory, and descriptive results distinct. Open each paragraph with the result and its number, then point to the display. Interpretation follows, unless the venue combines those jobs.
 
 A table or figure is optional. Use one when exact values or a pattern are clearer than a sentence, and only for a result already in the record. Prose, display, and abstract use the same values. A threshold crossing is not importance by itself. A non-significant result is not equivalence and is not evidence of no effect.
 
 ## Conclusion
 
-The job is to answer the paper's question at the strength the results support, and to name a concrete limit.
+The job is to state what the paper established, at the strength the results support, and to name a concrete limit. Open with that answer, without repeating the objective as a question.
 
 Add no result, method, or scope beyond the results. A next step is a direction for later work. It is not an experiment already run. When the venue uses a discussion in place of a conclusion, or beside it, interpretation still starts from the reported result and stops at the same bound.
 

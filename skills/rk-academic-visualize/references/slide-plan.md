@@ -20,7 +20,7 @@ Each slide object uses:
 | `sections` | On `toc` slides only: ordered list of section names. **`toc` is optional** — omit it when a visual roadmap or direct opening works better. |
 | `sequence` | *Optional.* Flipbook-motion metadata: `{"id": "pipeline-a", "step": 2, "total": 5}` for consecutive slides animating one idea or pipeline. Consecutive slides sharing `sequence.id` receive Morph (`pptx`) or `data-auto-animate` (`html`). |
 | `visual_only` | *Optional boolean.* Set `true` when the slide communicates primarily through a figure, chart, diagram, or flipbook frame without separate prose bullets. |
-| `visual` | For every new `content` or `recap` slide, record the visual decision (`diagram`, `chart`, `table`, `icon`, `image`, `illustration`, `equation`, `code`, `mockup`, or `none`). Optional `visual.pictograms` lists the concept keys or icon names the slide shows, such as `["dataset", "ai-model"]`. |
+| `visual` | For every new `content` or `recap` slide, record the visual decision (`diagram`, `chart`, `table`, `icon`, `image`, `illustration`, `equation`, `code`, `mockup`, or `none`). For diagrams, `visual.pictograms` lists the concept keys or icon names the slide shows, such as `["dataset", "ai-model"]`. |
 
 Example (Harvard CS flipbook sequence + flexible structure):
 
@@ -53,7 +53,7 @@ Example (Harvard CS flipbook sequence + flexible structure):
 - Set `visual.type` to `diagram`, `chart`, `table`, `icon`, `image`, `illustration`, `equation`, `code`, `mockup`, or `none`.
 - Non-`none` visuals require a one-sentence `purpose` and a `source` pointing to a source-ledger claim, data file, or code location.
 - Add `asset_ids` only for externally acquired files; every ID must resolve in `visual-ledger.json`.
-- For `diagram`, `illustration`, and `mockup` slides, give each block a pictogram and list it in `pictograms` (or `asset_ids`); `--pictogram-review` warns when neither is present.
+- For `diagram`, `illustration`, and `mockup` slides, give each block a pictogram and list it in `pictograms` (or `asset_ids`); `--require-pictogram` fails when neither is present. When every block is an equation or code, give `pictogram_reason` instead.
 - For `none`, provide a concrete `reason` (e.g., "Two short caveats are clearer as text").
 - When `toc` is present, its section names must match the deck's `section` dividers in order. When `toc` is omitted, sections stay flexible.
 - `qa` (if present) must be the final slide; it may include a short optional resource/contact note in addition to the Q&A headline.
@@ -64,7 +64,7 @@ Run after building PPTX decks:
 
 ```bash
 python3 scripts/check-deck.py <deck.pptx> <slide-plan.json>
-python3 scripts/check-visual-plan.py <slide-plan.json> [visual-ledger.json] --require-visual --pictogram-review
+python3 scripts/check-visual-plan.py <slide-plan.json> [visual-ledger.json] --require-visual --require-pictogram
 ```
 
 Then export to PDF/PNG and visually inspect every slide for overlaps, contrast, and content accuracy.

@@ -9,7 +9,7 @@ When a venue is in scope, its instructions on headings, paragraph length, and se
 Read the paragraph as a reader who has not seen the author's notes.
 
 1. Mark the message. A second result, a new contrast, or a limitation that starts its own argument belongs in another paragraph.
-2. Read the first sentence alone. It should state the message. A first sentence that only names a topic fails the test.
+2. Read the first sentence alone. It should state the message as a declarative sentence. A first sentence that only names a topic, or asks a question the next sentence answers, fails the test. Replace the question with its answer.
 3. Read each later sentence. It should give the reason, the detail, or the evidence for that same message. In the margin, name the link to the sentence before it: cause, contrast, consequence, refinement, or example. A sentence with no such link is a cut or a new paragraph.
 4. Check the nouns. A term the reader needs is defined in this paragraph or in an earlier paragraph this one points to. Use one term for one concept across the section.
 

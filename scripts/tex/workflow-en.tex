@@ -53,16 +53,18 @@
   \draw[->, very thick, paperblue] (s4) -- (s5);
   \draw[->, very thick, paperblue] (s5) -- (s6);
 
-  % 4 Specialist modules placed under s2, s3, s4, s6
+  % 5 modules placed under s2 to s6
   \node[specialist, below=1.2cm of s2] (e1) {\textbf{Quantum Computing}\\\texttt{\footnotesize rk-quantum}\\[2pt]\tiny Local simulation; QPU by approval};
   \node[specialist, below=1.2cm of s3] (e2) {\textbf{Quantum Networks}\\\texttt{\footnotesize rk-quantum-network}\\[2pt]\tiny Entanglement routing checks};
   \node[specialist, below=1.2cm of s4] (e3) {\textbf{AI / ML Evaluation}\\\texttt{\footnotesize rk-ai}\\[2pt]\tiny Leakage and baseline checks};
   \node[specialist, below=1.2cm of s6] (e4) {\textbf{Academic Visualization}\\\texttt{\footnotesize rk-academic-visualize}\\[2pt]\tiny Diagrams \& deck checks};
+  \node[specialist, below=1.2cm of s5] (e5) {\textbf{Paper Explainer}\\\texttt{\footnotesize rk-explain}\\[2pt]\tiny One checked HTML page};
 
   \draw[->, thick, dashed, draw=navy!60] (e1.north) to[out=60, in=-120] (s3.south west);
   \draw[->, thick, dashed, draw=navy!60] (e2.north) -- (s3.south);
   \draw[->, thick, dashed, draw=navy!60] (e3.north) -- (s4.south);
   \draw[->, thick, dashed, draw=navy!60] (e4.north) -- (s6.south);
+  \draw[->, thick, dashed, draw=navy!60] (e5.north) to[out=60, in=-120] (s6.south west);
 
   % Side Labels
   \node[font=\scriptsize\bfseries, text=navy!80, anchor=east, align=right] at ($(s1.west)+(-0.3,0)$) {Core Research\\Workflow};

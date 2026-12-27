@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<script>try{const t=localStorage.getItem('rk-explain-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{color-scheme:light;--bg:#fff;--soft:#f4f7fb;--text:#111827;--muted:#4b5563;--accent:#1565c0;--line:#dfe4ec;--one:#1565c0;--two:#c2410c;--zero:#6b7280;--figure:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b1220;--soft:#141d2e;--text:#e8eef6;--muted:#a3b0c2;--accent:#7cc0f8;--line:#2a374d;--one:#5ba7f0;--two:#f0854a;--zero:#8b98ab;--figure:#f8fafc}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1220;--soft:#141d2e;--text:#e8eef6;--muted:#a3b0c2;--accent:#7cc0f8;--line:#2a374d;--one:#5ba7f0;--two:#f0854a;--zero:#8b98ab;--figure:#f8fafc}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-wrap:break-word}
+main{max-width:860px;margin:auto;padding:48px 48px 128px}
+h1{font-size:clamp(1.65rem,3.4vw,2.15rem);line-height:1.28;font-weight:650;margin:0 0 16px;text-wrap:balance}
+h2{font-size:1.6rem;line-height:1.3;font-weight:650;margin:72px 0 16px;text-wrap:balance}
+h3{font-size:1.22rem;line-height:1.35;font-weight:650;margin:36px 0 8px}
+p,ul,ol{margin:0 0 16px}li{margin:6px 0}ul,ol{padding-left:26px}
+a{color:var(--accent);text-underline-offset:3px}
+code{font:.88em ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:2px 5px;border-radius:3px}
+pre{background:var(--soft);padding:16px;border-radius:6px;overflow-x:auto}pre code{padding:0}
+.kicker,.muted{color:var(--muted);font-size:.9em}
+.box{margin:24px 0;padding:14px 20px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;background:var(--soft)}
+.box.caution{border-left-color:var(--two)}.box>:last-child{margin-bottom:0}
+math{font-family:"STIX Two Math","Latin Modern Math","Cambria Math",math;font-size:1.08em}
+.formula{overflow-x:auto;overflow-y:hidden;padding:6px 0;margin:8px 0 16px}
+figure{margin:28px 0}figcaption{color:var(--muted);font-size:.9em;line-height:1.55;margin-top:10px}
+.scroll{overflow-x:auto}.art{background:var(--figure);border:1px solid var(--line);border-radius:8px;padding:12px}
+.art>svg{display:block;width:100%;height:auto;min-width:600px}.art>img{display:block;max-width:100%;height:auto;margin:auto}
+.art a{text-decoration:none}
+.table{overflow-x:auto;margin:20px 0}table{border-collapse:collapse;width:100%;font-size:.93em;line-height:1.5}
+th{text-align:left;font-weight:600;color:var(--muted);border-bottom:2px solid var(--line)}td{border-bottom:1px solid var(--line)}
+th,td{padding:9px 14px 9px 0;vertical-align:top}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.lab{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:20px;margin:20px 0}
+.lab label{display:block;font-size:.95em}.lab p:last-child{margin-bottom:0}output{font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:28px;margin:4px 0;accent-color:var(--accent)}
+.bar{display:grid;grid-template-columns:minmax(110px,190px) 1fr 64px;gap:12px;align-items:center;font-size:.92em;margin:8px 0}
+.bar div{height:14px;border-radius:3px;overflow:hidden;background:var(--line)}.bar i{display:block;height:100%;background:var(--one)}.bar.alt i{background:var(--two)}
+details{margin:10px 0 18px}summary{cursor:pointer;color:var(--accent)}details>:not(summary){margin-top:10px}
+button{font:inherit;color:var(--text);cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#toc-button{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:10;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border:0;border-radius:24px;background:#123b70;color:#fff;font-size:15px;font-weight:600;box-shadow:0 4px 16px #0004}
+#toc-button:hover{background:#0d2d57}#toc-button svg{width:20px;height:20px}
+#toc{position:fixed;inset:auto max(20px,env(safe-area-inset-right)) calc(max(20px,env(safe-area-inset-bottom)) + 60px) auto;width:min(380px,calc(100vw - 40px));max-height:min(70vh,640px);margin:0;padding:0 0 12px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);box-shadow:0 12px 40px #0005;font-size:15px;line-height:1.45}
+.toc-head{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 12px 12px 20px;background:var(--bg);border-bottom:1px solid var(--line);font-weight:650}
+.toc-head button{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:transparent;font-size:13.5px}
+#toc a{display:block;padding:8px 20px 8px 17px;border-left:3px solid transparent;color:var(--muted);text-decoration:none}
+#toc a.sub{padding-left:35px;font-size:.94em}#toc a:hover{color:var(--accent);background:var(--soft)}
+#toc a[aria-current]{border-left-color:var(--accent);color:var(--text);font-weight:600;background:var(--soft)}
+/* The label folds away once the button would sit on the text column. */
+@media(max-width:1180px){#toc-button{width:48px;padding:0;justify-content:center}#toc-button span{display:none}}
+@media(max-width:640px){body{font-size:16px}main{padding:32px 20px 112px}.bar{grid-template-columns:100px 1fr 54px;gap:8px}.lab{padding:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{#toc-button,#toc{display:none}main{max-width:none;padding:0}.art,.box,.lab,table{break-inside:avoid}}
+{{STYLE}}
+</style>
+</head>
+<body>
+<main>
+{{CONTENT}}
+</main>
+<button id="toc-button" type="button" popovertarget="toc" aria-label="{{TOC_LABEL}}" title="{{TOC_LABEL}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>{{TOC_LABEL}}</span></button>
+<nav id="toc" popover aria-label="{{TOC_LABEL}}">
+<div class="toc-head"><span>{{TOC_LABEL}}</span><button id="theme" type="button">{{THEME_LABEL}}</button></div>
+{{TOC}}
+</nav>
+<script>
+{
+  const root = document.documentElement, toc = document.getElementById('toc');
+  const links = [...toc.querySelectorAll('a')];
+  const heads = links.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  document.getElementById('theme').onclick = () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('rk-explain-theme', root.dataset.theme); } catch (e) {}
+  };
+  let current = -1;
+  const mark = () => {
+    let k = 0;
+    heads.forEach((h, i) => { if (h && h.getBoundingClientRect().top < 120) k = i; });
+    if (innerHeight + scrollY >= root.scrollHeight - 4) k = heads.length - 1;
+    if (k === current) return;
+    current = k;
+    links.forEach((a, i) => i === k ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
+  };
+  addEventListener('scroll', mark, {passive: true});
+  addEventListener('resize', mark);
+  mark();
+  // Escape and outside clicks close the panel natively; a chosen link closes it here.
+  toc.addEventListener('click', e => { if (e.target.closest('a')) toc.hidePopover(); });
+  toc.addEventListener('toggle', e => {
+    if (e.newState === 'open' && links[current]) toc.scrollTop = links[current].offsetTop - toc.clientHeight / 3;
+  });
+  addEventListener('beforeprint', () => document.querySelectorAll('details').forEach(d => { d.open = true; }));
+}
+</script>
+{{SCRIPT}}
+</body>
+</html>

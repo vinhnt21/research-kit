@@ -1,5 +1,7 @@
 # Academic visualization guide
 
+Read [figure-constraints.md](figure-constraints.md) first: it holds the binding contract for icons, wording, and size per output. This guide covers geometry and rendering.
+
 Use these rules for publication-grade illustrations (LaTeX TikZ, Mermaid, SVG, and flow architectures) in papers, reports, and talks. Preserve the source algorithm while budgeting the geometry, then render and inspect the actual output before delivery.
 
 ---
@@ -15,7 +17,7 @@ Use these rules for publication-grade illustrations (LaTeX TikZ, Mermaid, SVG, a
 - **Align and group**: Place entities that belong together near each other. Use consistent gaps and sizes so the hierarchy is visible without a legend.
 - **Padding and margins**: Keep a minimum gap between text and the card border so type does not overflow or touch the edge.
 - **Gaps sized by what they hold**: Two blocks joined by an arrow need room for the arrowhead plus a visible stem, and for a label beside it. Use the spacing tokens in `references/style-guide.md` §1.1 (in SVG, about 3% of the larger canvas side for a one-headed arrow, 4.5% for a two-headed one, and 1.5% between unconnected blocks). Place blocks on a grid with these gaps before drawing connectors; never shorten a connector to fit blocks that were placed first.
-- **Pictogram per block**: In a pipeline, architecture, or comparison, give each block one pictogram and a 2–4 word label instead of a sentence. Pick and harmonize icons with `references/visual-assets.md`; inline the sanitized SVG with `class="rkv-icon"` so the layout check counts it.
+- **Pictogram per block**: In a pipeline, architecture, or comparison, give each block one pictogram and a 1–4 word label instead of a sentence. Pick and harmonize icons with `references/visual-assets.md`; inline the sanitized SVG with `class="rkv-icon"` so the layout check counts it.
 
 ## 3. Flow meaning and readable connectors
 - **Match the interaction**:
@@ -109,10 +111,10 @@ XeLaTeX is an alternative when the source needs it. If Ghostscript is unavailabl
 For an SVG figure, run the crowding check before opening the raster (from this skill directory):
 
 ```bash
-python3 scripts/check-svg-layout.py figure.svg
+python3 scripts/check-svg-layout.py figure.svg --profile paper   # or paper-wide, slide, blog
 ```
 
-It reports overlapping or too-close blocks, estimated text overflow, arrows too short to read or ending inside a block, wires crossing labels, and wordy figures without a pictogram. Text width is estimated, so a pass still needs the visual inspection below. Use `<marker>`-based arrowheads (`marker-end`, `marker-start`) so arrows are recognized.
+It reports overlapping or too-close blocks, estimated text overflow, arrows too short to read or ending inside a block, wires crossing labels, and, with a profile, blocks without a pictogram, wordy blocks or figures, text and icons too small at the final width, and icon credits drawn in the figure. Text width is estimated, so a pass still needs the visual inspection below. Use `<marker>`-based arrowheads (`marker-end`, `marker-start`) so arrows are recognized.
 
 Open the raster through the runtime's image-viewing capability and inspect the whole image plus crowded details at readable resolution. Check these six criteria:
 

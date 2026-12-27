@@ -18,7 +18,7 @@
    - [2.2 Active Paper Resolution Protocol](#22-active-paper-resolution-protocol)
    - [2.3 Audited Read-Only Literature Shelf](#23-audited-read-only-literature-shelf)
    - [2.4 Working Language](#24-working-language)
-3. [Per-Skill Operational Reference (10 Skills)](#3-per-skill-operational-reference-10-skills)
+3. [Per-Skill Operational Reference (11 Skills)](#3-per-skill-operational-reference-11-skills)
    - [Part 1: The 6-Stage Core Paper Pipeline](#part-1-the-6-stage-core-paper-pipeline)
      - [01. rk-survey: Literature Survey & Provenance](#01-rk-survey-literature-survey--provenance)
      - [02. rk-idea: Hypothesis & Rival Falsification](#02-rk-idea-hypothesis--rival-falsification)
@@ -26,11 +26,12 @@
      - [04. rk-data: Raw Data & Rerun Verification](#04-rk-data-raw-data--rerun-verification)
      - [05. rk-write: Structured Manuscript Drafting](#05-rk-write-structured-manuscript-drafting)
      - [06. rk-report: Dissemination & Progress Debriefs](#06-rk-report-dissemination--progress-debriefs)
-   - [Part 2: The 4 Specialist Domain Extensions](#part-2-the-4-specialist-domain-extensions)
+   - [Part 2: The 5 Specialist Extensions](#part-2-the-5-specialist-extensions)
      - [07. rk-quantum: Quantum Computing Simulation](#07-rk-quantum-quantum-computing-simulation)
      - [08. rk-quantum-network: Quantum Network Protocols](#08-rk-quantum-network-quantum-network-protocols)
      - [09. rk-ai: Machine Learning Evaluation & Integrity](#09-rk-ai-machine-learning-evaluation--integrity)
      - [10. rk-academic-visualize: Scientific Figures & Presentations](#10-rk-academic-visualize-scientific-figures--presentations)
+     - [11. rk-explain: Paper Explainer Page](#11-rk-explain-paper-explainer-page)
 4. [End-to-End Scientific Playbook (From Idea to Publication)](#4-end-to-end-scientific-playbook-from-idea-to-publication)
 5. [Quick Decision Matrix & Prompt Cheatsheet](#5-quick-decision-matrix--prompt-cheatsheet)
 6. [Anti-Patterns & Critical Safeguards](#6-anti-patterns--critical-safeguards)
@@ -48,7 +49,7 @@ Core Markdown SOPs need only a compatible agent. Verification, slide math, and f
 | Tool | Minimum Version | Purpose | Necessity |
 |---|---|---|---|
 | **Python** | 3.9+ | Test suites, OOXML inspection, slide linting, suite hash verification | **Required for these checks** (standard library: `xml.etree`, `zipfile`, `hashlib`, `unittest`; zero pip dependencies) |
-| **Pandoc** | 3.0+ | Compiles LaTeX mathematical formulas into native PowerPoint OMML (`a14:m`) | **Required** for `rk-academic-visualize` math injection (`inject-math.py`) |
+| **Pandoc** | 3.0+ | Compiles LaTeX mathematical formulas into native PowerPoint OMML (`a14:m`) or MathML | **Required** for `rk-academic-visualize` math injection (`inject-math.py`) and `rk-explain` pages with formulas |
 | **LaTeX / TikZ** | TeX Live 2022+ / MacTeX | Compiles `.tex` TikZ source to vector PDF | **Required for local TikZ rendering**, optional for core SOPs |
 | **Figure renderer & image viewer** | Format-dependent | Rasterize PDF; render Mermaid/SVG; open raster images for visual inspection | **Required for verified figures** (e.g. Ghostscript/Poppler, Mermaid renderer, browser/vector renderer); optional for core SOPs |
 | **Git** | 2.30+ | Workspace and version tracking | **Required** |
@@ -63,8 +64,10 @@ python3 scripts/check-suite.py
 # Verify Pandoc availability for math injection
 pandoc --version
 
-# Run standalone slide and math test suites
+# Run the figure, prose, and explainer test suites
 python3 -m unittest discover skills/rk-academic-visualize/scripts/tests
+python3 -m unittest discover skills/rk-write/scripts/tests
+python3 -m unittest discover skills/rk-explain/scripts/tests
 ```
 
 For figure work, discover the installed native renderer and PDF rasterizer with `command -v pdflatex`, `command -v xelatex`, `command -v gs`, or `command -v pdftoppm`. Run this TikZ example from the repository root when `pdflatex` and Ghostscript are available:
@@ -82,7 +85,7 @@ Then open `figure-output/two-pass-flow.png` with the agent's image-viewing capab
 #### Method A: Skills CLI (Recommended by Vercel Labs)
 The official Skills CLI manages skills in standard agent environments with automatic detection:
 ```bash
-# Install the complete 10-skill suite from GitHub
+# Install the complete 11-skill suite from GitHub
 npx skills add vinhnt21/research-kit
 
 # Or install a specific individual skill
@@ -238,9 +241,7 @@ python3 scripts/check-suite.py
 ```
 A successful check will output:
 ```text
-All 10 skills verified successfully.
-Standing context footprint: < 1,000 tokens (< 0.50% of 200k window).
-No broken relative references detected.
+ok
 ```
 
 ---
@@ -313,7 +314,7 @@ A manuscript, a figure label, and a slide stay in the language of that artifact.
 
 ---
 
-## 3. Per-Skill Operational Reference (10 Skills)
+## 3. Per-Skill Operational Reference (11 Skills)
 
 ### Part 1: The 6-Stage Core Paper Pipeline
 
@@ -445,6 +446,7 @@ flowchart LR
 * **Location**: [`skills/rk-write/SKILL.md`](file:///Users/vinhnt/DATA/learning/research-skills/skills/rk-write/SKILL.md)
 * **Stage**: Stage 05 (Manuscript Authoring)
 * **Scope & Duty**: Structured academic paper writing, single-core-idea paragraph flow, claim-to-evidence alignment audit, reviewer rebuttal drafting.
+* **Writing style**: Direct declarative prose. Each paragraph states its point and then gives the evidence. No direct or rhetorical question appears in prose, headings, or captions; a research question is written as an objective or a tested hypothesis. The [writing style reference](../skills/rk-write/references/writing-style.md) holds the eight rules, their sources, and rewrites in English and Vietnamese. Check a draft with `python3 skills/rk-write/scripts/check-prose.py <draft>`; questions are errors, and filler or long sentences are warnings to judge.
 * **When to Use**:
   - Drafting Abstract, Introduction, Methods, Results, Discussion.
   - Reviewing manuscript drafts for claim-evidence consistency.
@@ -495,7 +497,7 @@ flowchart LR
 
 ---
 
-### Part 2: The 4 Specialist Domain Extensions
+### Part 2: The 5 Specialist Extensions
 
 ---
 
@@ -539,12 +541,32 @@ flowchart LR
 * **Scope & Duty**: Scientific figures in LaTeX TikZ, SVG, and Mermaid with height-aware spacing, readable loopback labels, complete container bounds, and slide decks with native inline OMML equations and source-backed visual decisions.
 * **Key Invariant**: Preserve the source's algorithm stages. Use readable orthogonal routing, explicit line breaks for multiline math, and matched dimensions/aligned functional tiers only for comparable passes. Actual node heights govern clear gaps; coordinate starting points are not a completion check. Render slide equations as native editable OMML without rasterization or unicode approximations; slides may only state claims grounded in the paper.
 * **Figure completion gate**: Compile/render with the format's native renderer, open the raster image, and check all five criteria: node spacing, connector/text clearance, labels clear of borders, complete container bounds and comparable-card alignment, and outer margins. Fix defects, rerender, and reopen the image before declaring completion. If rendering or image inspection is unavailable, explicitly mark the figure as unverified.
-* **Slide visual and asset gate**: Each new content/recap slide records `visual.type`, `purpose` and `source`, or `type: "none"` with a reason. Prefer source-generated charts and editable diagrams; a justified text-only slide is valid. For a selected external icon or illustration, check the individual license and visible-credit terms, then record URL, creator, license, version/access date, changes, usage and SHA-256 in `visual-ledger.json`. Run `python3 skills/rk-academic-visualize/scripts/check-visual-plan.py slide-plan.json [visual-ledger.json] --require-visual --pictogram-review` as an optional second lint after the deck checker. For icons, `scripts/icon-url.py` prints release-pinned URLs from six open libraries (offline), the agent fetches the file itself and falls back to the next mirror or library, and `scripts/register-icon.py register` sanitizes, harmonizes stroke/size/color, renders a PNG, and writes the ledger entry; `register-icon.py sheet` lays mixed icons side by side for QA. Insert PNG into the PPTX, then inspect the exported PDF. Python 3.9+ runs the standard-library checks; the SVG renderer is required only when that asset is used. See the [visual asset guide](../skills/rk-academic-visualize/references/visual-assets.md).
-* **Spacing and arrows**: Gaps between connected blocks are sized for the arrowhead, a visible stem, and any label (style guide §1.1). `check-deck.py` fails facing blocks closer than 1.2% of slide height and arrows shorter than 4% (one head) or 6% (two heads); `scripts/check-svg-layout.py figure.svg` applies the same idea to SVG figures and also reports estimated text overflow, buried arrow tips, wires across labels, and wordy figures without a pictogram.
+* **Figure contract**: [figure-constraints.md](../skills/rk-academic-visualize/references/figure-constraints.md) binds every figure for a paper, slide, or blog. Every block that names an object, actor, action, or state carries one icon; labels have 1 to 4 words and a block at most 10; the caption carries the rest without dropping a stage or branch. Text, icon size, and word budget are checked at the final width with `check-svg-layout.py figure.svg --profile paper|paper-wide|slide|blog` (`--chart` for data charts, `--final-width` for a venue width). The six pinned icon libraries need no visible credit; the ledger or source comment keeps the license notice.
+* **Slide visual and asset gate**: Each new content/recap slide records `visual.type`, `purpose` and `source`, or `type: "none"` with a reason. Prefer source-generated charts and editable diagrams; a justified text-only slide is valid. For a selected external icon or illustration, check the individual license terms, then record URL, creator, license, version/access date, changes, usage and SHA-256 in `visual-ledger.json`. Run `python3 skills/rk-academic-visualize/scripts/check-visual-plan.py slide-plan.json [visual-ledger.json] --require-visual --require-pictogram` as an optional second lint after the deck checker. For icons, `scripts/icon-url.py` prints release-pinned URLs from six open libraries (offline), the agent fetches the file itself and falls back to the next mirror or library, and `scripts/register-icon.py register` sanitizes, harmonizes stroke/size/color, renders a PNG, and writes the ledger entry; `register-icon.py sheet` lays mixed icons side by side for QA. Insert PNG into the PPTX, then inspect the exported PDF. Python 3.9+ runs the standard-library checks; the SVG renderer is required only when that asset is used. See the [visual asset guide](../skills/rk-academic-visualize/references/visual-assets.md).
+* **Spacing and arrows**: Gaps between connected blocks are sized for the arrowhead, a visible stem, and any label (style guide §1.1). `check-deck.py` fails facing blocks closer than 1.2% of slide height and arrows shorter than 4% (one head) or 6% (two heads); `scripts/check-svg-layout.py figure.svg` applies the same idea to SVG figures and also reports estimated text overflow, buried arrow tips, wires across labels, and, with a profile, blocks without an icon and text too small to read.
 * **Layout & rendering reference**: [Illustration guide](../skills/rk-academic-visualize/references/illustration-guide.md) owns spacing thresholds, sloped/staggered loopback labels, central/outer corridors, white label badges that preserve clear arrow continuity, and global termination placement. Start from the [illustrative two-pass TikZ source](../skills/rk-academic-visualize/assets/two-pass-flow.tex) and adapt its stages to the actual algorithm.
 * **Sample Trigger Prompts**:
   - **EN**: `"Use @rk-academic-visualize to draw a two-pass TikZ workflow from [source]. Preserve the algorithm stages, space nodes by actual heights, route and label loopbacks clearly, then compile, render, open the image, and fix all five visual checks before delivery."`
   - **VI**: `"Dùng @rk-academic-visualize vẽ luồng hai pass bằng TikZ từ [nguồn]. Giữ đúng các bước thuật toán, tính khoảng cách theo chiều cao thực của khối, bố trí dây và nhãn loopback dễ đọc, rồi biên dịch, render, mở ảnh và sửa đủ năm tiêu chí trước khi bàn giao."`
+
+---
+
+#### 11. rk-explain: Paper Explainer Page
+* **Location**: [`skills/rk-explain/SKILL.md`](../skills/rk-explain/SKILL.md)
+* **Domain**: Reading companions and research communication
+* **Scope & Duty**: Explain one paper as a single HTML page: summary, problem, prerequisites, method, each formula with a worked example, results with their uncertainty, limits, exercises, and glossary. Figures come from `rk-academic-visualize` in its `blog` profile.
+* **When NOT to Use**: Manuscript prose (`rk-write`), a progress report or talk (`rk-report`), or a comparison of many papers (`rk-survey`).
+* **Page features**: One offline file with inline figures and MathML formulas, light and dark themes, a print layout, and a contents list that opens from a fixed button in the corner and marks the current section.
+* **Key Invariant**: Every number, formula, and claim is traced in `assets/explain-record.md` before it reaches the page. Background knowledge and invented teaching examples are labeled. An unpublished paper stays local.
+* **Build and check**:
+  ```bash
+  python3 skills/rk-explain/scripts/build-page.py explainer/content.html --lang vi --script explainer/labs.js --out explainer/paper.html
+  python3 skills/rk-explain/scripts/check-page.py explainer/paper.html
+  ```
+  Then open the page at desktop and phone width, in both themes. Start from the [example fragment](../skills/rk-explain/assets/example/content.html).
+* **Sample Trigger Prompts**:
+  - **EN**: `"Use @rk-explain to build an HTML explainer of [paper.pdf] for graduate students outside the field, with worked examples and icon-led figures."`
+  - **VI**: `"Dùng @rk-explain làm trang HTML giải thích bài báo [paper.pdf] cho người ngoài ngành, có ví dụ tính tay và hình có icon."`
 
 ---
 
@@ -587,6 +609,8 @@ Week 6: Presentation & Dissemination
 └── @rk-academic-visualize + @rk-report
     ├── Action: Generates TikZ architecture figures and defense slide decks
     └── Gate Passed: Figures rendered and visually checked; slides grounded in audited results
+└── @rk-explain (optional)
+    └── Action: Builds an HTML explainer page for readers of the finished paper
 ```
 
 ---
@@ -607,6 +631,7 @@ Week 6: Presentation & Dissemination
 | Simulate repeater routing & fidelity | `rk-quantum-network` | `"@rk-quantum-network evaluate entanglement distribution fidelity"` |
 | Audit ML data splits for data leakage | `rk-ai` | `"@rk-ai audit dataset preprocessing for train/test leakage"` |
 | Draw a two-pass TikZ workflow | `rk-academic-visualize` | `"@rk-academic-visualize draw a two-pass flow from [source], preserve its stages, use actual node heights, render and open the image, then fix all five visual checks"` |
+| Explain a paper on one HTML page | `rk-explain` | `"@rk-explain build an HTML explainer of [paper.pdf] with worked examples and icon-led figures"` |
 
 ---
 

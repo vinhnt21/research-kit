@@ -2,7 +2,7 @@
 
 Blank fields for one active paper. Fill them from verified outputs. Leave a field empty rather than guessing. Store the completed record where this paper already keeps notes or talks.
 
-## Question
+## Objective
 
 ## Evidence scope
 
